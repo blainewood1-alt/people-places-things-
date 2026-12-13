@@ -1,0 +1,39 @@
+{
+  "flight": "DL843",
+  "date": "2026-12-13",
+  "route": [
+    "ATL",
+    "SAN"
+  ],
+  "timezone_note": "Test times are phone clock, Eastern (ATL)",
+  "tests": [
+    {
+      "n": 1,
+      "time_local": "14:36",
+      "download_mbps": 216,
+      "upload_mbps": 24.2,
+      "ping_ms": {
+        "idle": 775,
+        "download": 813,
+        "upload": 1006
+      },
+      "jitter_ms": 43,
+      "provider_label": "AT&T Internet",
+      "server": "Conexon Connect, Atlanta, GA",
+      "speedtest_id": "7348660791",
+      "phase": "At gate in ATL, before pushback (pushback 14:42 ET)",
+      "experience_note": null,
+      "screenshot": "screens/test01.png"
+    }
+  ],
+  "flightaware": {
+    "url": "https://www.flightaware.com/live/flight/DAL843",
+    "aircraft": "A321",
+    "filed_altitude_ft": 32000,
+    "route": "CUTTN2 HANKO MEMFS RZC TOTOE KK42Y KA42W KA39U KA36S DRK PKE LUCKI1",
+    "gate_out_actual_utc": "19:42",
+    "takeoff_sched_utc": "19:54",
+    "landing_est_utc": "00:05",
+    "gate_in_est_utc": "00:11"
+  }
+}
