@@ -59,7 +59,17 @@
         "alt_ft": 10600,
         "groundspeed_kt": 287,
         "track_time_utc": "2026-12-13T20:02:10Z"
-      }
+      },
+      "media": [
+        {
+          "type": "video",
+          "src": "media/youtube-1509.mp4",
+          "poster": "media/youtube-1509-poster.jpg",
+          "recorded_local": "15:09",
+          "duration_s": 13.4,
+          "caption": "Opening YouTube at 15:09 ET: app open to home feed fully loaded in about 7 seconds (gray placeholders, then videos appear)."
+        }
+      ]
     }
   ],
   "flightaware": {
