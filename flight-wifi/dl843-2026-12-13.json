@@ -236,7 +236,7 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": "Felt very slow. The CNBC article did finish loading after the recording ended.",
+      "experience_note": "Felt very slow in CNBC; the article did finish loading after the recording ended. The poor feel only happens in CNBC or similar news apps with heavy video feeds.",
       "experience_rating": "poor",
       "screenshot": "screens/test07.png",
       "media": [
@@ -291,5 +291,8 @@
         "actual": null
       }
     }
-  }
+  },
+  "observations": [
+    "Poor experience is app-specific: only CNBC and similar news apps with heavy video feeds feel slow. Social feeds, YouTube browsing and general use stay good."
+  ]
 }
