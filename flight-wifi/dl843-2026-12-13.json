@@ -144,6 +144,43 @@
         "groundspeed_kt": 396,
         "track_time_utc": "2026-12-13T20:33:48Z"
       }
+    },
+    {
+      "n": 5,
+      "time_local": "15:50",
+      "download_mbps": 72.6,
+      "upload_mbps": 38.0,
+      "ping_ms": {
+        "idle": 844,
+        "download": 1241,
+        "upload": 887
+      },
+      "jitter_ms": 264,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "experience_note": null,
+      "experience_rating": null,
+      "screenshot": "screens/test05.png",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/apps-1550.mp4",
+          "poster": "media/apps-1550-poster.jpg",
+          "recorded_local": "15:50",
+          "duration_s": 62.5,
+          "caption": "YouTube and Instagram at 15:51 ET: YouTube feed in about 3 s; opening a video showed a gray player for several seconds before an ad played; Instagram feed text quickly, images after about 3-5 s, then smooth scrolling."
+        }
+      ],
+      "time_utc": "2026-12-13T20:50:00Z",
+      "position": {
+        "lon": -90.5067,
+        "lat": 35.1811,
+        "alt_ft": 32000,
+        "groundspeed_kt": 396,
+        "track_time_utc": "2026-12-13T20:49:55Z"
+      }
     }
   ],
   "flightaware": {
