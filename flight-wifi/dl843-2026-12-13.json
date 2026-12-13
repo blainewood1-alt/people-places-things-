@@ -499,6 +499,45 @@
         "groundspeed_kt": 438,
         "track_time_utc": "2026-12-13T22:58:11Z"
       }
+    },
+    {
+      "n": 14,
+      "time_local": "18:14",
+      "download_mbps": 62.2,
+      "upload_mbps": 20.0,
+      "ping_ms": {
+        "idle": 751,
+        "download": 1468,
+        "upload": 917
+      },
+      "jitter_ms": 86,
+      "provider_label": "Viasat",
+      "server": "Comcast, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "screenshot": "screens/test14.png",
+      "experience_note": "Instagram photos appeared in about 4 s, then smooth scrolling and Reels; CNN stayed on its launch screen for about 12 s.",
+      "experience_rating": "fair",
+      "experience_source": "Claude's summary of the screen recording",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/insta-cnn-1815.mp4",
+          "poster": "media/insta-cnn-1815-poster.jpg",
+          "recorded_local": "18:15",
+          "duration_s": 41.3,
+          "method": "Instagram, then CNN, opened manually",
+          "caption": "Instagram and CNN at 18:15 ET: Instagram photos took about 4 s to appear, then the feed scrolled smoothly and Reels played; CNN sat on its red launch screen for about 12 s, then images filled in over 2-3 s."
+        }
+      ],
+      "time_utc": "2026-12-13T23:14:00Z",
+      "position": {
+        "lon": -110.5137,
+        "lat": 35.2975,
+        "alt_ft": 34000,
+        "groundspeed_kt": 443,
+        "track_time_utc": "2026-12-13T23:14:07Z"
+      }
     }
   ],
   "flightaware": {
@@ -523,7 +562,7 @@
       },
       "landingTimes": {
         "scheduled": "2026-12-13T23:59:00Z",
-        "estimated": "2026-12-14T00:09:00Z",
+        "estimated": "2026-12-14T00:10:00Z",
         "actual": null
       },
       "gateArrivalTimes": {
