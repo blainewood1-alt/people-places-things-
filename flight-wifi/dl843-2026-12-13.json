@@ -334,6 +334,44 @@
         "groundspeed_kt": 401,
         "track_time_utc": "2026-12-13T21:53:47Z"
       }
+    },
+    {
+      "n": 10,
+      "time_local": "17:10",
+      "download_mbps": 96.0,
+      "upload_mbps": 35.6,
+      "ping_ms": {
+        "idle": 753,
+        "download": 1468,
+        "upload": 1136
+      },
+      "jitter_ms": 39,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "experience_note": null,
+      "experience_rating": null,
+      "screenshot": "screens/test10.png",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/nike-web-1710.mp4",
+          "poster": "media/nike-web-1710-poster.jpg",
+          "recorded_local": "17:10",
+          "duration_s": 59.8,
+          "method": "Safari, nike.com",
+          "caption": "Shopping site in Safari at 17:11 ET: nike.com sat on a blank white page for about 18 s before the first image appeared; after that, moving between pages took 1-2 s with images filling in quickly."
+        }
+      ],
+      "time_utc": "2026-12-13T22:10:00Z",
+      "position": {
+        "lon": -101.2824,
+        "lat": 37.032,
+        "alt_ft": 34000,
+        "groundspeed_kt": 402,
+        "track_time_utc": "2026-12-13T22:10:08Z"
+      }
     }
   ],
   "flightaware": {
@@ -358,7 +396,7 @@
       },
       "landingTimes": {
         "scheduled": "2026-12-13T23:59:00Z",
-        "estimated": "2026-12-14T00:11:00Z",
+        "estimated": "2026-12-14T00:09:00Z",
         "actual": null
       },
       "gateArrivalTimes": {
