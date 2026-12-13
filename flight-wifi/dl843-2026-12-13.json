@@ -85,9 +85,9 @@
       "provider_label": "Viasat",
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": "7348703718",
-      "phase": "Climb / near cruise",
-      "experience_note": null,
-      "experience_rating": null,
+      "phase": "Reaching cruise (about 30,600 ft)",
+      "experience_note": "Did not feel slower even though measured speeds dropped.",
+      "experience_rating": "good",
       "screenshot": "screens/test03.png",
       "media": [
         {
