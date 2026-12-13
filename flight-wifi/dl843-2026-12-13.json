@@ -421,6 +421,45 @@
         "track_time_utc": "2026-12-13T22:25:48Z"
       },
       "experience_source": "Claude's summary of the screen recording"
+    },
+    {
+      "n": 12,
+      "time_local": "17:45",
+      "download_mbps": 41.5,
+      "upload_mbps": 36.0,
+      "ping_ms": {
+        "idle": 726,
+        "download": 2483,
+        "upload": 973
+      },
+      "jitter_ms": 34,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "screenshot": "screens/test12.png",
+      "experience_note": "ESPN app showed its loading logo for about 9 s before the home page; scrolling was then smooth; Scores took about 2-3 s and a game page about 5 s to load.",
+      "experience_rating": "fair",
+      "experience_source": "Claude's summary of the screen recording",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/espn-1745.mp4",
+          "poster": "media/espn-1745-poster.jpg",
+          "recorded_local": "17:45",
+          "duration_s": 41.7,
+          "method": "ESPN app opened manually",
+          "caption": "ESPN app at 17:45 ET: about 9 s on the loading logo before the home page; smooth scrolling after; Scores in about 2-3 s; a game page in about 5 s."
+        }
+      ],
+      "time_utc": "2026-12-13T22:45:00Z",
+      "position": {
+        "lon": -106.3108,
+        "lat": 36.4249,
+        "alt_ft": 34000,
+        "groundspeed_kt": 433,
+        "track_time_utc": "2026-12-13T22:44:48Z"
+      }
     }
   ],
   "flightaware": {
@@ -445,7 +484,7 @@
       },
       "landingTimes": {
         "scheduled": "2026-12-13T23:59:00Z",
-        "estimated": "2026-12-14T00:10:00Z",
+        "estimated": "2026-12-14T00:09:00Z",
         "actual": null
       },
       "gateArrivalTimes": {
