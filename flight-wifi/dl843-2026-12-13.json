@@ -160,8 +160,8 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": null,
-      "experience_rating": null,
+      "experience_note": "Still a consistent experience.",
+      "experience_rating": "good",
       "screenshot": "screens/test05.png",
       "media": [
         {
@@ -170,7 +170,8 @@
           "poster": "media/apps-1550-poster.jpg",
           "recorded_local": "15:50",
           "duration_s": 62.5,
-          "caption": "YouTube and Instagram at 15:51 ET: YouTube feed in about 3 s; opening a video showed a gray player for several seconds before an ad played; Instagram feed text quickly, images after about 3-5 s, then smooth scrolling."
+          "caption": "YouTube and Instagram at 15:51 ET: YouTube feed in about 3 s; opening a video showed a gray player for several seconds before an ad played; Instagram feed text quickly, images after about 3-5 s, then smooth scrolling.",
+          "method": "apps opened manually (not the shortcut)"
         }
       ],
       "time_utc": "2026-12-13T20:50:00Z",
