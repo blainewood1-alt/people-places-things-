@@ -22,8 +22,9 @@
       "server": "Conexon Connect, Atlanta, GA",
       "speedtest_id": "7348660791",
       "phase": "At gate in ATL, before pushback (pushback 14:42 ET)",
-      "experience_note": null,
-      "screenshot": "screens/test01.png"
+      "experience_note": "On the ground at the gate; everything works great.",
+      "screenshot": "screens/test01.png",
+      "experience_rating": "great"
     }
   ],
   "flightaware": {
