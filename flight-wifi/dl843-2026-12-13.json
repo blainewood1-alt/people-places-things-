@@ -577,6 +577,45 @@
         "groundspeed_kt": 468,
         "track_time_utc": "2026-12-13T23:29:54Z"
       }
+    },
+    {
+      "n": 16,
+      "time_local": "18:46",
+      "download_mbps": 101,
+      "upload_mbps": 7.11,
+      "ping_ms": {
+        "idle": 766,
+        "download": 1296,
+        "upload": 1004
+      },
+      "jitter_ms": 58,
+      "provider_label": "Viasat",
+      "server": "Comcast, Atlanta, GA",
+      "speedtest_id": "7348871757",
+      "phase": "Descent into SAN",
+      "screenshot": "screens/test16.png",
+      "experience_note": "Spotify loaded in about 2-3 s; Prime Video took about 8 s to reach its home page, then title pages opened in 1-2 s. Playback was blocked by the screen recording (HDCP), so streaming quality could not be judged.",
+      "experience_rating": "fair",
+      "experience_source": "Claude's summary of the screen recording",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/spotify-prime-1847.mp4",
+          "poster": "media/spotify-prime-1847-poster.jpg",
+          "recorded_local": "18:47",
+          "duration_s": 58.5,
+          "method": "Spotify, then Prime Video, opened manually",
+          "caption": "Spotify and Prime Video at 18:47 ET: Spotify home loaded in about 2-3 s; Prime Video showed a spinner for about 8 s before its home page, and a title page opened in 1-2 s. Pressing play showed a spinner, then 'This video can't play on your device because it doesn't meet HDCP content protection standards'. That error comes from the screen recording, which blocks protected video, not from the Wi-Fi."
+        }
+      ],
+      "time_utc": "2026-12-13T23:46:00Z",
+      "position": {
+        "lon": -115.1088,
+        "lat": 33.9125,
+        "alt_ft": 30000,
+        "groundspeed_kt": 454,
+        "track_time_utc": "2026-12-13T23:45:58Z"
+      }
     }
   ],
   "flightaware": {
@@ -601,7 +640,7 @@
       },
       "landingTimes": {
         "scheduled": "2026-12-13T23:59:00Z",
-        "estimated": "2026-12-14T00:10:00Z",
+        "estimated": "2026-12-14T00:09:00Z",
         "actual": null
       },
       "gateArrivalTimes": {
