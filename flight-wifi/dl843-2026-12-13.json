@@ -182,6 +182,44 @@
         "groundspeed_kt": 396,
         "track_time_utc": "2026-12-13T20:49:55Z"
       }
+    },
+    {
+      "n": 6,
+      "time_local": "16:06",
+      "download_mbps": 68.0,
+      "upload_mbps": 40.6,
+      "ping_ms": {
+        "idle": 730,
+        "download": 1428,
+        "upload": 866
+      },
+      "jitter_ms": 43,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "experience_note": "Video on CNBC slow to load.",
+      "experience_rating": "fair",
+      "screenshot": "screens/test06.png",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/news-1606.mp4",
+          "poster": "media/news-1606-poster.jpg",
+          "recorded_local": "16:06",
+          "duration_s": 60.3,
+          "method": "news apps opened manually (BBC, then CNBC)",
+          "caption": "News apps at 16:07 ET: BBC headlines in about 5 s and an article opened quickly; CNBC home took about 6 s, then a story with video sat on gray placeholders for about 14 s before loading."
+        }
+      ],
+      "time_utc": "2026-12-13T21:06:00Z",
+      "position": {
+        "lon": -92.5794,
+        "lat": 35.8088,
+        "alt_ft": 32000,
+        "groundspeed_kt": 408,
+        "track_time_utc": "2026-12-13T21:06:02Z"
+      }
     }
   ],
   "flightaware": {
