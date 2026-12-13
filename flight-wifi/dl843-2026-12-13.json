@@ -372,6 +372,44 @@
         "groundspeed_kt": 402,
         "track_time_utc": "2026-12-13T22:10:08Z"
       }
+    },
+    {
+      "n": 11,
+      "time_local": "17:26",
+      "download_mbps": 62.9,
+      "upload_mbps": 32.6,
+      "ping_ms": {
+        "idle": 736,
+        "download": 1997,
+        "upload": 914
+      },
+      "jitter_ms": 68,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "experience_note": null,
+      "experience_rating": null,
+      "screenshot": "screens/test11.png",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/foto-cnn-1726.mp4",
+          "poster": "media/foto-cnn-1726-poster.jpg",
+          "recorded_local": "17:26",
+          "duration_s": 71.9,
+          "method": "Foto photo app, then CNN app, opened manually",
+          "caption": "Photo app and CNN at 17:27 ET: the Foto photo feed loaded in about 3 s, with some photos spinning 1-2 s while scrolling and a profile grid taking about 4 s; CNN again sat on its red launch screen for about 9 s before the home page."
+        }
+      ],
+      "time_utc": "2026-12-13T22:26:00Z",
+      "position": {
+        "lon": -103.5749,
+        "lat": 37.0029,
+        "alt_ft": 34000,
+        "groundspeed_kt": 430,
+        "track_time_utc": "2026-12-13T22:25:48Z"
+      }
     }
   ],
   "flightaware": {
@@ -396,7 +434,7 @@
       },
       "landingTimes": {
         "scheduled": "2026-12-13T23:59:00Z",
-        "estimated": "2026-12-14T00:09:00Z",
+        "estimated": "2026-12-14T00:10:00Z",
         "actual": null
       },
       "gateArrivalTimes": {
