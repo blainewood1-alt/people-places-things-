@@ -258,6 +258,44 @@
         "groundspeed_kt": 394,
         "track_time_utc": "2026-12-13T21:23:04Z"
       }
+    },
+    {
+      "n": 8,
+      "time_local": "16:38",
+      "download_mbps": 72.2,
+      "upload_mbps": 32.5,
+      "ping_ms": {
+        "idle": 743,
+        "download": 1553,
+        "upload": 1002
+      },
+      "jitter_ms": 73,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "experience_note": null,
+      "experience_rating": null,
+      "screenshot": "screens/test08.png",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/youtube-1639.mp4",
+          "poster": "media/youtube-1639-poster.jpg",
+          "recorded_local": "16:39",
+          "duration_s": 39.5,
+          "method": "YouTube opened manually",
+          "caption": "YouTube at 16:39 ET: home feed on gray placeholders for about 6 s before thumbnails appeared; scrolling then smooth, with some thumbnails filling in a moment late."
+        }
+      ],
+      "time_utc": "2026-12-13T21:38:00Z",
+      "position": {
+        "lon": -96.8713,
+        "lat": 36.6163,
+        "alt_ft": 34000,
+        "groundspeed_kt": 396,
+        "track_time_utc": "2026-12-13T21:38:07Z"
+      }
     }
   ],
   "flightaware": {
@@ -282,7 +320,7 @@
       },
       "landingTimes": {
         "scheduled": "2026-12-13T23:59:00Z",
-        "estimated": "2026-12-14T00:03:00Z",
+        "estimated": "2026-12-14T00:09:00Z",
         "actual": null
       },
       "gateArrivalTimes": {
