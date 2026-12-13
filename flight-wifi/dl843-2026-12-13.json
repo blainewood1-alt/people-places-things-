@@ -220,6 +220,44 @@
         "groundspeed_kt": 408,
         "track_time_utc": "2026-12-13T21:06:02Z"
       }
+    },
+    {
+      "n": 7,
+      "time_local": "16:23",
+      "download_mbps": 73.5,
+      "upload_mbps": 41.8,
+      "ping_ms": {
+        "idle": 751,
+        "download": 1786,
+        "upload": 941
+      },
+      "jitter_ms": 40,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "experience_note": null,
+      "experience_rating": null,
+      "screenshot": "screens/test07.png",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/news-1623.mp4",
+          "poster": "media/news-1623-poster.jpg",
+          "recorded_local": "16:23",
+          "duration_s": 69.3,
+          "method": "news apps opened manually (BBC video, then CNBC)",
+          "caption": "News video at 16:23 ET: a BBC video sat on a black player with a spinner for about 10 s before playing; CNBC home loaded in a few seconds, but an article stayed on gray placeholders for 14+ s and had not loaded when the recording ended."
+        }
+      ],
+      "time_utc": "2026-12-13T21:23:00Z",
+      "position": {
+        "lon": -94.8217,
+        "lat": 36.3471,
+        "alt_ft": 33500,
+        "groundspeed_kt": 394,
+        "track_time_utc": "2026-12-13T21:23:04Z"
+      }
     }
   ],
   "flightaware": {
