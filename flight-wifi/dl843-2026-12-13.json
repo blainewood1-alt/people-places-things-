@@ -32,7 +32,8 @@
         "alt_ft": 0,
         "groundspeed_kt": 0,
         "note": "on the ground at ATL"
-      }
+      },
+      "experience_source": "traveler's own note"
     },
     {
       "n": 2,
@@ -69,7 +70,8 @@
           "duration_s": 13.4,
           "caption": "Opening YouTube at 15:09 ET: app open to home feed fully loaded in about 7 seconds (gray placeholders, then videos appear)."
         }
-      ]
+      ],
+      "experience_source": "traveler's own note"
     },
     {
       "n": 3,
@@ -106,7 +108,8 @@
         "alt_ft": 30600,
         "groundspeed_kt": 413,
         "track_time_utc": "2026-12-13T20:18:14Z"
-      }
+      },
+      "experience_source": "traveler's own note"
     },
     {
       "n": 4,
@@ -143,7 +146,8 @@
         "alt_ft": 32000,
         "groundspeed_kt": 396,
         "track_time_utc": "2026-12-13T20:33:48Z"
-      }
+      },
+      "experience_source": "traveler's own note"
     },
     {
       "n": 5,
@@ -181,7 +185,8 @@
         "alt_ft": 32000,
         "groundspeed_kt": 396,
         "track_time_utc": "2026-12-13T20:49:55Z"
-      }
+      },
+      "experience_source": "traveler's own note"
     },
     {
       "n": 6,
@@ -219,7 +224,8 @@
         "alt_ft": 32000,
         "groundspeed_kt": 408,
         "track_time_utc": "2026-12-13T21:06:02Z"
-      }
+      },
+      "experience_source": "traveler's own note"
     },
     {
       "n": 7,
@@ -257,7 +263,8 @@
         "alt_ft": 33500,
         "groundspeed_kt": 394,
         "track_time_utc": "2026-12-13T21:23:04Z"
-      }
+      },
+      "experience_source": "traveler's own note"
     },
     {
       "n": 8,
@@ -274,8 +281,8 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": null,
-      "experience_rating": null,
+      "experience_note": "YouTube home feed showed gray placeholders for about 6 s, then scrolled smoothly; a few thumbnails filled in a moment late.",
+      "experience_rating": "good",
       "screenshot": "screens/test08.png",
       "media": [
         {
@@ -295,7 +302,8 @@
         "alt_ft": 34000,
         "groundspeed_kt": 396,
         "track_time_utc": "2026-12-13T21:38:07Z"
-      }
+      },
+      "experience_source": "Claude's summary of the screen recording"
     },
     {
       "n": 9,
@@ -312,8 +320,8 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": null,
-      "experience_rating": null,
+      "experience_note": "CNN sat on its launch screen for about 11 s; once in, images filled in within 1-3 s and articles opened in 2-3 s.",
+      "experience_rating": "fair",
       "screenshot": "screens/test09.png",
       "media": [
         {
@@ -333,7 +341,8 @@
         "alt_ft": 34000,
         "groundspeed_kt": 401,
         "track_time_utc": "2026-12-13T21:53:47Z"
-      }
+      },
+      "experience_source": "Claude's summary of the screen recording"
     },
     {
       "n": 10,
@@ -350,8 +359,8 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": null,
-      "experience_rating": null,
+      "experience_note": "nike.com in Safari stayed blank for about 18 s on first load; after that, pages changed in 1-2 s with images filling in quickly.",
+      "experience_rating": "fair",
       "screenshot": "screens/test10.png",
       "media": [
         {
@@ -371,7 +380,8 @@
         "alt_ft": 34000,
         "groundspeed_kt": 402,
         "track_time_utc": "2026-12-13T22:10:08Z"
-      }
+      },
+      "experience_source": "Claude's summary of the screen recording"
     },
     {
       "n": 11,
@@ -388,8 +398,8 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": null,
-      "experience_rating": null,
+      "experience_note": "Foto photo feed loaded in about 3 s with brief 1-2 s spinners while scrolling and about 4 s for a profile grid; CNN again sat on its launch screen for about 9 s.",
+      "experience_rating": "fair",
       "screenshot": "screens/test11.png",
       "media": [
         {
@@ -409,7 +419,8 @@
         "alt_ft": 34000,
         "groundspeed_kt": 430,
         "track_time_utc": "2026-12-13T22:25:48Z"
-      }
+      },
+      "experience_source": "Claude's summary of the screen recording"
     }
   ],
   "flightaware": {
@@ -446,5 +457,6 @@
   },
   "observations": [
     "Poor experience is app-specific: only CNBC and similar news apps with heavy video feeds feel slow. Social feeds, YouTube browsing and general use stay good."
-  ]
+  ],
+  "experience_policy": "From test 8 on, the experience note is Claude's summary of each screen recording, at the traveler's request."
 }
