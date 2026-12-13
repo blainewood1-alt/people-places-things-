@@ -236,8 +236,8 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": null,
-      "experience_rating": null,
+      "experience_note": "Felt very slow. The CNBC article did finish loading after the recording ended.",
+      "experience_rating": "poor",
       "screenshot": "screens/test07.png",
       "media": [
         {
