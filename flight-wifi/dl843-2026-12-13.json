@@ -460,6 +460,45 @@
         "groundspeed_kt": 433,
         "track_time_utc": "2026-12-13T22:44:48Z"
       }
+    },
+    {
+      "n": 13,
+      "time_local": "17:58",
+      "download_mbps": 54.7,
+      "upload_mbps": 15.5,
+      "ping_ms": {
+        "idle": 727,
+        "download": 1793,
+        "upload": 1104
+      },
+      "jitter_ms": 114,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "screenshot": "screens/test13.png",
+      "experience_note": "hilton.com stayed blank for about 40 s on first load; after that, pages took 2-3 s, but a hotel search had not finished by the end of the recording.",
+      "experience_rating": "poor",
+      "experience_source": "Claude's summary of the screen recording",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/hilton-web-1758.mp4",
+          "poster": "media/hilton-web-1758-poster.jpg",
+          "recorded_local": "17:58",
+          "duration_s": 100.0,
+          "method": "Safari, hilton.com",
+          "caption": "hilton.com in Safari at 17:59 ET: the page stayed blank white for about 40 s after entering the address; once loaded, images filled in over 1-3 s and a destination page opened in 2-3 s; a beach hotel search was still on 'Finding hotels' when the recording ended."
+        }
+      ],
+      "time_utc": "2026-12-13T22:58:00Z",
+      "position": {
+        "lon": -108.2335,
+        "lat": 35.9374,
+        "alt_ft": 34000,
+        "groundspeed_kt": 438,
+        "track_time_utc": "2026-12-13T22:58:11Z"
+      }
     }
   ],
   "flightaware": {
@@ -495,7 +534,7 @@
     }
   },
   "observations": [
-    "Recordings show scrolling feeds (Instagram, YouTube home, photo apps) stay quick once loaded, while news apps with heavy video (CNBC, CNN, BBC video) and image-heavy websites (nike.com) have the longest first-load waits, about 9-18 s, regardless of measured speed."
+    "Recordings show scrolling feeds (Instagram, YouTube home, photo apps) stay quick once loaded, while news and sports apps (CNBC, CNN, ESPN, BBC video) and image-heavy websites (nike.com, hilton.com) have the longest first-load waits, about 9-40 s, regardless of measured speed."
   ],
   "experience_policy": "Each test's experience note is Claude's summary of that test's screen recording, at the traveler's request. Rating: good = loads quickly and scrolls smoothly; fair = a first load of about 6-9 s or more; poor = 10 s+ waits on more than one item, or content not loaded by the end."
 }
