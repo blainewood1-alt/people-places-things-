@@ -538,6 +538,45 @@
         "groundspeed_kt": 443,
         "track_time_utc": "2026-12-13T23:14:07Z"
       }
+    },
+    {
+      "n": 15,
+      "time_local": "18:30",
+      "download_mbps": 69.5,
+      "upload_mbps": 13.6,
+      "ping_ms": {
+        "idle": 752,
+        "download": 2547,
+        "upload": 940
+      },
+      "jitter_ms": 54,
+      "provider_label": "Viasat",
+      "server": "Comcast, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise (last test before descent)",
+      "screenshot": "screens/test15.png",
+      "experience_note": "Google search results in about 2 s and Wikipedia in 1-2 s; a later link from the results had not opened after about 15 s.",
+      "experience_rating": "fair",
+      "experience_source": "Claude's summary of the screen recording",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/search-1830.mp4",
+          "poster": "media/search-1830-poster.jpg",
+          "recorded_local": "18:30",
+          "duration_s": 91.8,
+          "method": "Safari: Google search and Wikipedia",
+          "caption": "Google search and Wikipedia in Safari at 18:31 ET: a Google search for 'california' returned results in about 2 s and a Wikipedia page opened in about 1-2 s; a later link from the results page had not opened after about 15 s when the recording ended."
+        }
+      ],
+      "time_utc": "2026-12-13T23:30:00Z",
+      "position": {
+        "lon": -112.7865,
+        "lat": 34.6219,
+        "alt_ft": 34000,
+        "groundspeed_kt": 468,
+        "track_time_utc": "2026-12-13T23:29:54Z"
+      }
     }
   ],
   "flightaware": {
@@ -562,7 +601,7 @@
       },
       "landingTimes": {
         "scheduled": "2026-12-13T23:59:00Z",
-        "estimated": "2026-12-14T00:10:00Z",
+        "estimated": "2026-12-14T00:08:00Z",
         "actual": null
       },
       "gateArrivalTimes": {
