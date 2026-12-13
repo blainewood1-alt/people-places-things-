@@ -19,9 +19,12 @@ for t in log['tests']:
     h, m = map(int, t['time_local'].split(':'))
     ts = dt.datetime(2026, 12, 13, h, m, tzinfo=ET).timestamp()
     t['time_utc'] = iso(ts)
-    if track:
+    tko = (f.get('takeoffTimes') or {}).get('actual')
+    if tko and ts < tko:
+        t['position'] = {'lon': -84.4277, 'lat': 33.6407, 'alt_ft': 0, 'groundspeed_kt': 0, 'note': 'on the ground at ATL'}
+    elif track:
         p = min(track, key=lambda p: abs(p['timestamp'] - ts))
-        if abs(p['timestamp'] - ts) < 600:
+        if abs(p['timestamp'] - ts) < 180:
             t['position'] = {'lon': p['coord'][0], 'lat': p['coord'][1], 'alt_ft': p['alt'] * 100,
                              'groundspeed_kt': p['gs'], 'track_time_utc': iso(p['timestamp'])}
 json.dump(log, open(logp, 'w'), indent=2)

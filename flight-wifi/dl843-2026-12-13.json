@@ -27,11 +27,11 @@
       "screenshot": "screens/test01.png",
       "time_utc": "2026-12-13T19:50:00Z",
       "position": {
-        "lon": -84.4085,
-        "lat": 33.6468,
-        "alt_ft": 1300,
-        "groundspeed_kt": 165,
-        "track_time_utc": "2026-12-13T19:56:49Z"
+        "lon": -84.4277,
+        "lat": 33.6407,
+        "alt_ft": 0,
+        "groundspeed_kt": 0,
+        "note": "on the ground at ATL"
       }
     },
     {
