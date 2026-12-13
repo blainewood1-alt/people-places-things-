@@ -22,8 +22,8 @@
       "server": "Prestige Technology Systems, Atlanta, GA",
       "speedtest_id": "7348674426",
       "phase": "On the ground in ATL after pushback (taxi), phone in airplane mode on Wi-Fi",
-      "experience_note": "Great. Can scroll all social media and video quality is good.",
-      "experience_rating": "great",
+      "experience_note": null,
+      "experience_rating": null,
       "screenshot": "screens/test01.png",
       "time_utc": "2026-12-13T19:50:00Z",
       "position": {
@@ -33,7 +33,7 @@
         "groundspeed_kt": 0,
         "note": "on the ground at ATL"
       },
-      "experience_source": "traveler's own note"
+      "experience_source": "no recording"
     },
     {
       "n": 2,
@@ -50,8 +50,8 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": "7348687366",
       "phase": "Climb-out from ATL (takeoff 14:56 ET)",
-      "experience_note": "Video is good; YouTube takes a few seconds to load but is fine once it loads.",
-      "experience_rating": "good",
+      "experience_note": "YouTube opened in about 4 s, then gray placeholders for about 6-7 s before the home feed loaded.",
+      "experience_rating": "fair",
       "screenshot": "screens/test02.png",
       "time_utc": "2026-12-13T20:02:00Z",
       "position": {
@@ -71,7 +71,7 @@
           "caption": "Opening YouTube at 15:09 ET: app open to home feed fully loaded in about 7 seconds (gray placeholders, then videos appear)."
         }
       ],
-      "experience_source": "traveler's own note"
+      "experience_source": "Claude's summary of the screen recording"
     },
     {
       "n": 3,
@@ -88,7 +88,7 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": "7348703718",
       "phase": "Reaching cruise (about 30,600 ft)",
-      "experience_note": "Did not feel slower even though measured speeds dropped.",
+      "experience_note": "Instagram feed loaded about 3 s after opening; photos scrolled smoothly and Reels played, with one Reel briefly stuck on a dark loading frame.",
       "experience_rating": "good",
       "screenshot": "screens/test03.png",
       "media": [
@@ -109,7 +109,7 @@
         "groundspeed_kt": 413,
         "track_time_utc": "2026-12-13T20:18:14Z"
       },
-      "experience_source": "traveler's own note"
+      "experience_source": "Claude's summary of the screen recording"
     },
     {
       "n": 4,
@@ -126,7 +126,7 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": "Still feels good, no noticeable slowdown.",
+      "experience_note": "YouTube titles in about 4 s and thumbnails in about 6 s; Instagram feed loaded in about 3 s and scrolled smoothly.",
       "experience_rating": "good",
       "screenshot": "screens/test04.png",
       "media": [
@@ -147,7 +147,7 @@
         "groundspeed_kt": 396,
         "track_time_utc": "2026-12-13T20:33:48Z"
       },
-      "experience_source": "traveler's own note"
+      "experience_source": "Claude's summary of the screen recording"
     },
     {
       "n": 5,
@@ -164,7 +164,7 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": "Still a consistent experience.",
+      "experience_note": "YouTube feed in about 3 s, but a video showed a gray player for several seconds before an ad played; Instagram images took 3-5 s to appear, then scrolling was smooth.",
       "experience_rating": "good",
       "screenshot": "screens/test05.png",
       "media": [
@@ -186,7 +186,7 @@
         "groundspeed_kt": 396,
         "track_time_utc": "2026-12-13T20:49:55Z"
       },
-      "experience_source": "traveler's own note"
+      "experience_source": "Claude's summary of the screen recording"
     },
     {
       "n": 6,
@@ -203,7 +203,7 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": "Video on CNBC slow to load.",
+      "experience_note": "BBC headlines in about 5 s and an article opened quickly; CNBC home took about 6 s, then a story with video sat on gray placeholders for about 14 s.",
       "experience_rating": "fair",
       "screenshot": "screens/test06.png",
       "media": [
@@ -225,7 +225,7 @@
         "groundspeed_kt": 408,
         "track_time_utc": "2026-12-13T21:06:02Z"
       },
-      "experience_source": "traveler's own note"
+      "experience_source": "Claude's summary of the screen recording"
     },
     {
       "n": 7,
@@ -242,7 +242,7 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": "Felt very slow in CNBC; the article did finish loading after the recording ended. The poor feel only happens in CNBC or similar news apps with heavy video feeds.",
+      "experience_note": "A BBC video sat on a black player with a spinner for about 10 s before playing; a CNBC article stayed on gray placeholders for 14+ s and had not loaded when the recording ended.",
       "experience_rating": "poor",
       "screenshot": "screens/test07.png",
       "media": [
@@ -264,7 +264,7 @@
         "groundspeed_kt": 394,
         "track_time_utc": "2026-12-13T21:23:04Z"
       },
-      "experience_source": "traveler's own note"
+      "experience_source": "Claude's summary of the screen recording"
     },
     {
       "n": 8,
@@ -456,7 +456,7 @@
     }
   },
   "observations": [
-    "Poor experience is app-specific: only CNBC and similar news apps with heavy video feeds feel slow. Social feeds, YouTube browsing and general use stay good."
+    "Recordings show scrolling feeds (Instagram, YouTube home, photo apps) stay quick once loaded, while news apps with heavy video (CNBC, CNN, BBC video) and image-heavy websites (nike.com) have the longest first-load waits, about 9-18 s, regardless of measured speed."
   ],
-  "experience_policy": "From test 8 on, the experience note is Claude's summary of each screen recording, at the traveler's request."
+  "experience_policy": "Each test's experience note is Claude's summary of that test's screen recording, at the traveler's request. Rating: good = loads quickly and scrolls smoothly; fair = a first load of about 6-9 s or more; poor = 10 s+ waits on more than one item, or content not loaded by the end."
 }
