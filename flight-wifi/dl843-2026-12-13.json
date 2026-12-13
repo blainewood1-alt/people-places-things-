@@ -296,6 +296,44 @@
         "groundspeed_kt": 396,
         "track_time_utc": "2026-12-13T21:38:07Z"
       }
+    },
+    {
+      "n": 9,
+      "time_local": "16:54",
+      "download_mbps": 71.0,
+      "upload_mbps": 15.1,
+      "ping_ms": {
+        "idle": 791,
+        "download": 1291,
+        "upload": 995
+      },
+      "jitter_ms": 86,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "experience_note": null,
+      "experience_rating": null,
+      "screenshot": "screens/test09.png",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/cnn-1655.mp4",
+          "poster": "media/cnn-1655-poster.jpg",
+          "recorded_local": "16:55",
+          "duration_s": 49.2,
+          "method": "CNN app opened manually",
+          "caption": "CNN app at 16:55 ET: stuck on the red CNN launch screen for about 11 s before the home page appeared; images then filled in over 1-3 s as you scrolled; an article opened in about 2-3 s."
+        }
+      ],
+      "time_utc": "2026-12-13T21:54:00Z",
+      "position": {
+        "lon": -98.9978,
+        "lat": 36.8564,
+        "alt_ft": 34000,
+        "groundspeed_kt": 401,
+        "track_time_utc": "2026-12-13T21:53:47Z"
+      }
     }
   ],
   "flightaware": {
@@ -320,7 +358,7 @@
       },
       "landingTimes": {
         "scheduled": "2026-12-13T23:59:00Z",
-        "estimated": "2026-12-14T00:09:00Z",
+        "estimated": "2026-12-14T00:11:00Z",
         "actual": null
       },
       "gateArrivalTimes": {
