@@ -70,6 +70,43 @@
           "caption": "Opening YouTube at 15:09 ET: app open to home feed fully loaded in about 7 seconds (gray placeholders, then videos appear)."
         }
       ]
+    },
+    {
+      "n": 3,
+      "time_local": "15:18",
+      "download_mbps": 49.7,
+      "upload_mbps": 42.6,
+      "ping_ms": {
+        "idle": 755,
+        "download": 1985,
+        "upload": 892
+      },
+      "jitter_ms": 58,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": "7348703718",
+      "phase": "Climb / near cruise",
+      "experience_note": null,
+      "experience_rating": null,
+      "screenshot": "screens/test03.png",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/instagram-1518.mp4",
+          "poster": "media/instagram-1518-poster.jpg",
+          "recorded_local": "15:18",
+          "duration_s": 19.4,
+          "caption": "Instagram at 15:18 ET: feed loads about 3 seconds after opening; scrolling photos and Reels plays, with one Reel briefly stuck on a dark loading frame."
+        }
+      ],
+      "time_utc": "2026-12-13T20:18:00Z",
+      "position": {
+        "lon": -86.4802,
+        "lat": 34.0789,
+        "alt_ft": 30600,
+        "groundspeed_kt": 413,
+        "track_time_utc": "2026-12-13T20:18:14Z"
+      }
     }
   ],
   "flightaware": {
