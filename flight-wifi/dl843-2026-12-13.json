@@ -107,6 +107,43 @@
         "groundspeed_kt": 413,
         "track_time_utc": "2026-12-13T20:18:14Z"
       }
+    },
+    {
+      "n": 4,
+      "time_local": "15:34",
+      "download_mbps": 46.8,
+      "upload_mbps": 37.0,
+      "ping_ms": {
+        "idle": 719,
+        "download": 1866,
+        "upload": 889
+      },
+      "jitter_ms": 15,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Cruise",
+      "experience_note": null,
+      "experience_rating": null,
+      "screenshot": "screens/test04.png",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/shortcut-1534.mp4",
+          "poster": "media/shortcut-1534-poster.jpg",
+          "recorded_local": "15:34",
+          "duration_s": 27.8,
+          "caption": "WiFi check shortcut at 15:35 ET: YouTube home feed text in about 4 s, thumbnails about 6 s after opening; Instagram feed loads about 3 s after opening and scrolls smoothly."
+        }
+      ],
+      "time_utc": "2026-12-13T20:34:00Z",
+      "position": {
+        "lon": -88.4754,
+        "lat": 34.6272,
+        "alt_ft": 32000,
+        "groundspeed_kt": 396,
+        "track_time_utc": "2026-12-13T20:33:48Z"
+      }
     }
   ],
   "flightaware": {
