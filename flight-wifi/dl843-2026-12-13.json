@@ -24,7 +24,42 @@
       "phase": "On the ground in ATL after pushback (taxi), phone in airplane mode on Wi-Fi",
       "experience_note": "Great. Can scroll all social media and video quality is good.",
       "experience_rating": "great",
-      "screenshot": "screens/test01.png"
+      "screenshot": "screens/test01.png",
+      "time_utc": "2026-12-13T19:50:00Z",
+      "position": {
+        "lon": -84.4085,
+        "lat": 33.6468,
+        "alt_ft": 1300,
+        "groundspeed_kt": 165,
+        "track_time_utc": "2026-12-13T19:56:49Z"
+      }
+    },
+    {
+      "n": 2,
+      "time_local": "15:02",
+      "download_mbps": 197,
+      "upload_mbps": 23.6,
+      "ping_ms": {
+        "idle": 721,
+        "download": 767,
+        "upload": 906
+      },
+      "jitter_ms": 37,
+      "provider_label": "Viasat",
+      "server": "Hivelocity, Atlanta, GA",
+      "speedtest_id": "7348687366",
+      "phase": "Climb-out from ATL (takeoff 14:56 ET)",
+      "experience_note": "Video is good; YouTube takes a few seconds to load but is fine once it loads.",
+      "experience_rating": "good",
+      "screenshot": "screens/test02.png",
+      "time_utc": "2026-12-13T20:02:00Z",
+      "position": {
+        "lon": -84.4846,
+        "lat": 33.8141,
+        "alt_ft": 10600,
+        "groundspeed_kt": 287,
+        "track_time_utc": "2026-12-13T20:02:10Z"
+      }
     }
   ],
   "flightaware": {
@@ -35,6 +70,28 @@
     "gate_out_actual_utc": "19:42",
     "takeoff_sched_utc": "19:54",
     "landing_est_utc": "00:05",
-    "gate_in_est_utc": "00:11"
+    "gate_in_est_utc": "00:11",
+    "times_utc": {
+      "gateDepartureTimes": {
+        "scheduled": "2026-12-13T19:44:00Z",
+        "estimated": "2026-12-13T19:44:00Z",
+        "actual": "2026-12-13T19:42:00Z"
+      },
+      "takeoffTimes": {
+        "scheduled": "2026-12-13T19:54:00Z",
+        "estimated": "2026-12-13T19:56:00Z",
+        "actual": "2026-12-13T19:56:00Z"
+      },
+      "landingTimes": {
+        "scheduled": "2026-12-13T23:59:00Z",
+        "estimated": "2026-12-14T00:03:00Z",
+        "actual": null
+      },
+      "gateArrivalTimes": {
+        "scheduled": "2026-12-14T00:30:00Z",
+        "estimated": "2026-12-14T00:13:00Z",
+        "actual": null
+      }
+    }
   }
 }
