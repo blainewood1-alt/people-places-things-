@@ -9,22 +9,22 @@
   "tests": [
     {
       "n": 1,
-      "time_local": "14:36",
-      "download_mbps": 216,
-      "upload_mbps": 24.2,
+      "time_local": "14:50",
+      "download_mbps": 210,
+      "upload_mbps": 24.8,
       "ping_ms": {
-        "idle": 775,
-        "download": 813,
-        "upload": 1006
+        "idle": 787,
+        "download": 1232,
+        "upload": 1166
       },
-      "jitter_ms": 43,
-      "provider_label": "AT&T Internet",
-      "server": "Conexon Connect, Atlanta, GA",
-      "speedtest_id": "7348660791",
-      "phase": "At gate in ATL, before pushback (pushback 14:42 ET)",
-      "experience_note": "On the ground at the gate; everything works great.",
-      "screenshot": "screens/test01.png",
-      "experience_rating": "great"
+      "jitter_ms": 37,
+      "provider_label": "Viasat",
+      "server": "Prestige Technology Systems, Atlanta, GA",
+      "speedtest_id": "7348674426",
+      "phase": "On the ground in ATL after pushback (taxi), phone in airplane mode on Wi-Fi",
+      "experience_note": "On the ground; everything works great.",
+      "experience_rating": "great",
+      "screenshot": "screens/test01.png"
     }
   ],
   "flightaware": {
