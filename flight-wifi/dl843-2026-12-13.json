@@ -123,8 +123,8 @@
       "server": "Hivelocity, Atlanta, GA",
       "speedtest_id": null,
       "phase": "Cruise",
-      "experience_note": null,
-      "experience_rating": null,
+      "experience_note": "Still feels good, no noticeable slowdown.",
+      "experience_rating": "good",
       "screenshot": "screens/test04.png",
       "media": [
         {
