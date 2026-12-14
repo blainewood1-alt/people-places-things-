@@ -144,9 +144,9 @@ td.r b{color:#12142a;border-radius:99px;padding:1px 9px;font-size:13px}
   <h2>How this was measured</h2>
   <div class="notes">
    <p><b>Speed tests.</b> Speedtest by Ookla on an iPhone, connected to the plane's Wi‑Fi in airplane mode. The app picked servers in Atlanta for every test (Hivelocity, Conexon, Prestige Technology Systems, then Comcast from test 14), so ping includes the trip back east as well as the satellite hop.</p>
-   <p><b>Position.</b> Each test is placed on the FlightAware track of DAL843 at the closest recorded point, within three minutes of the test. Test 1 ran before takeoff and is placed at the Atlanta airport.</p>
+   <p><b>Position.</b> Each test is placed on the FlightAware track of DAL843 at the closest recorded point, within three minutes of the test. Test 1 ran before takeoff and is placed at the Atlanta airport. Test 17 ran during the landing roll in San Diego; the phone showed 4:11 PM Pacific, listed here as 7:11 PM Eastern like the rest.</p>
    <p><b>Experience.</b> Right after most tests the traveler screen-recorded everyday apps and sites. The note on each test summarizes what its recording shows. Good: loads quickly and scrolls smoothly. Fair: a first load of about 6 to 9 seconds or more. Poor: waits of 10 seconds or more on more than one item, or content still not loaded when the recording ends. Test 1 has no recording.</p>
-   <p><b>Two caveats.</b> Recordings 5 to 16 opened apps by hand, so their timings are close but not identical runs. In test 16, Prime Video refused to play because screen recording blocks protected video (HDCP); that is not a Wi‑Fi failure.</p>
+   <p><b>Two caveats.</b> Recordings 5 to 17 opened apps by hand, so their timings are close but not identical runs. The first 25 seconds of the landing recording (test 17), in the Delta app, are cut from the page because they show a boarding pass. In test 16, Prime Video refused to play because screen recording blocks protected video (HDCP); that is not a Wi‑Fi failure.</p>
    <p id="trackline"></p>
   </div>
  </div>
@@ -167,6 +167,7 @@ const LOADS = [
   ['hilton.com (test 13)', 40], ['nike.com (test 10)', 18], ['CNBC story with video (test 6)', 14], ['CNBC article (test 7)', 14],
   ['CNN launch screen (test 14)', 12], ['CNN launch screen (test 9)', 11], ['BBC video start (test 7)', 10],
   ['ESPN launch (test 12)', 9], ['Prime Video home (test 16)', 8], ['YouTube home feed (test 2)', 7],
+  ['Delta app sign-in (test 17)', 6], ['YouTube home feed (test 17)', 5],
   ['Instagram feed (tests 3, 4)', 3], ['Spotify home (test 16)', 3], ['Google search results (test 15)', 2]
 ];
 
@@ -192,7 +193,8 @@ function map() {
   const last = D.track[D.track.length - 1];
   const prev = D.track[Math.max(0, D.track.length - 4)];
   const ang = Math.atan2(last[1] - prev[1], last[0] - prev[0]) * 180 / Math.PI;
-  const plane = `<g transform="translate(${last[0]},${last[1]}) rotate(${ang})" fill="#fff"><path d="M14 0 L4 -2 L-4 -13 L-8 -13 L-3 -2 L-10 -2 L-13 -6 L-15 -6 L-13 0 L-15 6 L-13 6 L-10 2 L-3 2 L-8 13 L-4 13 L4 2 Z"/></g>`;
+  const landed = !!(D.flight.times_utc.landingTimes || {}).actual;
+  const plane = landed ? '' : `<g transform="translate(${last[0]},${last[1]}) rotate(${ang})" fill="#fff"><path d="M14 0 L4 -2 L-4 -13 L-8 -13 L-3 -2 L-10 -2 L-13 -6 L-15 -6 L-13 0 L-15 6 L-13 6 L-10 2 L-3 2 L-8 13 L-4 13 L4 2 Z"/></g>`;
   // spread markers that sit almost on top of each other (tests 1 and 2 near ATL)
   const placed = [];
   const mk = T.filter(t => t.xy).map((t, i) => {
@@ -265,7 +267,7 @@ function rest() {
     [`${fmt(Math.min(...near.map(t => t.down)))}–${fmt(Math.max(...near.map(t => t.down)))} Mbps`, 'Fastest near Atlanta', 'Taxiing and climbing out, download topped 190 Mbps. From cruise altitude on it settled between about 40 and 100 Mbps.'],
     ['3 s vs 9–40 s', 'Feeds load fast, heavy pages don\'t', 'Instagram, YouTube\'s home feed, Spotify and Google loaded in 2 to 7 seconds. News and sports apps took 9 to 14 seconds, and image-heavy shopping and hotel sites 18 to 40 seconds on first load.'],
     ['No link to speed', 'The numbers don\'t predict the wait', 'The slowest page, hilton.com, came at 54.7 Mbps; nike.com took 18 seconds at 96 Mbps, the fastest test at cruise. Delay of 0.7 to 2.5 seconds per round trip is what stretches a first load.'],
-    [`${fmt(Math.min(...T.map(t => t.up)))} Mbps`, 'Upload sagged late', `Upload held near 33 to 42 Mbps mid-flight, then dipped to 15 Mbps over Oklahoma and New Mexico and to ${fmt(Math.min(...T.map(t => t.up)))} Mbps on descent. Fine for messages, slow for sending video.`]
+    [`${fmt(Math.min(...T.map(t => t.up)))} Mbps`, 'Upload sagged late', `Upload held near 33 to 42 Mbps mid-flight, then dipped to 15 Mbps over Oklahoma and New Mexico, 7.1 Mbps on descent and ${fmt(Math.min(...T.map(t => t.up)))} Mbps after landing. Fine for messages, slow for sending video.`]
   ];
   $('#finds').innerHTML = F.map(([b, h, p]) => `<div><b>${esc(b)}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
   const mx = 40;

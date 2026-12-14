@@ -616,6 +616,46 @@
         "groundspeed_kt": 454,
         "track_time_utc": "2026-12-13T23:45:58Z"
       }
+    },
+    {
+      "n": 17,
+      "time_local": "19:11",
+      "download_mbps": 66.3,
+      "upload_mbps": 1.57,
+      "ping_ms": {
+        "idle": 688,
+        "download": 1271,
+        "upload": 1150
+      },
+      "jitter_ms": 55,
+      "provider_label": "Viasat",
+      "server": "Comcast, Atlanta, GA",
+      "speedtest_id": null,
+      "phase": "Landing roll and taxi at SAN (landed 4:10 PM PT)",
+      "screenshot": "screens/test17.png",
+      "time_note": "Phone showed 4:11 PM Pacific; stored here in Eastern like the other tests.",
+      "experience_note": "Delta app sign-in spun for about 6 s; YouTube home showed placeholders for about 5 s, then thumbnails filled in, a few a second or two late while scrolling.",
+      "experience_rating": "fair",
+      "experience_source": "Claude's summary of the screen recording",
+      "media": [
+        {
+          "type": "video",
+          "src": "media/youtube-1912.mp4",
+          "poster": "media/youtube-1912-poster.jpg",
+          "recorded_local": "19:12",
+          "duration_s": 21.5,
+          "method": "YouTube opened manually; the Delta app part of the recording is cut out because it shows a boarding pass",
+          "caption": "YouTube at 4:12 PM PT while taxiing in San Diego: about 5 s of gray placeholders before the home feed, then thumbnails filled in, a few lagging a second or two while scrolling. (The first 25 s, in the Delta app, are cut because they show a boarding pass; there, sign-in spun for about 6 s.)"
+        }
+      ],
+      "time_utc": "2026-12-14T00:11:00Z",
+      "position": {
+        "lon": -117.189,
+        "lat": 32.7334,
+        "alt_ft": 0,
+        "groundspeed_kt": 123,
+        "track_time_utc": "2026-12-14T00:10:06Z"
+      }
     }
   ],
   "flightaware": {
@@ -646,7 +686,7 @@
       "gateArrivalTimes": {
         "scheduled": "2026-12-14T00:30:00Z",
         "estimated": "2026-12-14T00:13:00Z",
-        "actual": null
+        "actual": "2026-12-14T00:14:00Z"
       }
     }
   },
