@@ -71,7 +71,8 @@ button:hover{background:#353c74}button:focus-visible{outline:3px solid var(--up)
 .finds b{display:block;font-size:clamp(28px,3vw,36px);line-height:1.05;color:var(--up)}
 .finds h3{font-size:18px;margin:6px 0 4px}.finds p{color:var(--mute);margin:0}
 .loads{margin-top:28px;display:grid;gap:8px}
-.loads div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.loads button{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px;font-weight:400;text-align:left;background:none;min-height:44px;padding:4px 8px;border-radius:8px;width:100%}
+.loads button:hover{background:#1f2449}.loads u{color:var(--down);text-underline-offset:3px;margin-left:4px;white-space:nowrap}
 .loads .bar{height:22px;border-radius:6px;background:linear-gradient(90deg,var(--fair),var(--poor));display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#12142a;font-weight:800;font-size:13px}
 .loads .bar.g{background:var(--good)}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -127,7 +128,7 @@ td.r b{color:#12142a;border-radius:99px;padding:1px 9px;font-size:13px}
   <h2>What the recordings show</h2>
   <div class="finds" id="finds"></div>
   <h3 style="margin:34px 0 4px;font-size:19px">Longest first load seen in each recording</h3>
-  <p class="meta">Seconds from opening an app or entering an address until content appeared.</p>
+  <p class="meta">Seconds from opening an app or entering an address until content appeared. Select a row to open that test and its recording.</p>
   <div class="loads" id="loads"></div>
  </div>
 </section>
@@ -165,11 +166,11 @@ const fmt = v => v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10);
 let D, T = [], cur = 0;
 
 const LOADS = [
-  ['hilton.com (test 13)', 40], ['nike.com (test 10)', 18], ['CNBC story with video (test 6)', 14], ['CNBC article (test 7)', 14],
-  ['CNN launch screen (test 14)', 12], ['CNN launch screen (test 9)', 11], ['BBC video start (test 7)', 10],
-  ['ESPN launch (test 12)', 9], ['Prime Video home (test 16)', 8], ['YouTube home feed (test 2)', 7],
-  ['Delta app sign-in (test 17)', 6], ['YouTube home feed (test 17)', 5],
-  ['Instagram feed (tests 3, 4)', 3], ['Spotify home (test 16)', 3], ['Google search results (test 15)', 2]
+  ['hilton.com', 40, 13], ['nike.com', 18, 10], ['CNBC story with video', 14, 6], ['CNBC article', 14, 7],
+  ['CNN launch screen', 12, 14], ['CNN launch screen', 11, 9], ['BBC video start', 10, 7],
+  ['ESPN launch', 9, 12], ['Prime Video home', 8, 16], ['YouTube home feed', 7, 2],
+  ['Delta app sign-in', 6, 17], ['YouTube home feed', 5, 17],
+  ['Instagram feed', 3, 3], ['Spotify home', 3, 16], ['Google search results', 2, 15]
 ];
 
 function figs() {
@@ -272,7 +273,8 @@ function rest() {
   ];
   $('#finds').innerHTML = F.map(([b, h, p]) => `<div><b>${esc(b)}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
   const mx = 40;
-  $('#loads').innerHTML = LOADS.map(([l, s]) => `<div><span>${esc(l)}</span><div class="bar ${s < 6 ? 'g' : ''}" style="width:${Math.max(8, s / mx * 100)}%">${s} s</div></div>`).join('');
+  $('#loads').innerHTML = LOADS.map(([l, s, n]) => `<button data-n="${n}" aria-label="${esc(l)}, ${s} seconds. Open test ${n}"><span>${esc(l)} <u>test ${n}</u></span><div class="bar ${s < 6 ? 'g' : ''}" style="width:${Math.max(8, s / mx * 100)}%">${s} s</div></button>`).join('');
+  $('#loads').querySelectorAll('button').forEach(b => b.onclick = () => { const i = T.findIndex(t => t.n === +b.dataset.n); if (i < 0) return; cur = -1; show(i); $('#stage').scrollIntoView({ behavior: 'smooth' }); });
 
   $('#tbl tbody').innerHTML = T.map((t, i) => `<tr data-i="${i}"><td>${t.n}</td><td>${esc(t12(t.time))}</td><td>${esc(t.place)}</td><td>${fmt(t.down)}</td><td>${fmt(t.up)}</td><td>${t.ping.idle} / ${t.ping.download}</td><td>${t.jitter}</td><td class="r">${t.rating ? `<b style="background:${col(t.rating)}">${esc(t.rating)}</b>` : '—'}</td></tr>`).join('');
   $('#tbl tbody').querySelectorAll('tr').forEach(r => r.onclick = () => { show(+r.dataset.i); $('#stage').scrollIntoView({ behavior: 'smooth' }); });
