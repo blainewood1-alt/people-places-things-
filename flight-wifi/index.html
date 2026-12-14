@@ -182,7 +182,8 @@ function figs() {
     [`${fmt(med(cruise.map(t => t.down)))}<small>Mbps</small>`, `median download at cruise; ${fmt(Math.min(...cruise.map(t => t.down)))} to ${fmt(Math.max(...cruise.map(t => t.down)))} Mbps`],
     [`${fmt(med(T.map(t => t.ping.idle)))}<small>ms</small>`, `median idle ping, up to ${(Math.max(...T.map(t => t.ping.download)) / 1000).toFixed(1)} s while downloading`],
     [`40<small>s</small>`, 'longest wait for a page, hilton.com in Safari'],
-    [`${T.length}`, `speed tests, ${T.filter(t => t.media.length).length} with a screen recording`]
+    [`${T.length}`, `speed tests, ${T.filter(t => t.media.length).length} with a screen recording`],
+    [`153<small>GB</small>`, 'total data used on the flight by everyone on board, per Viasat Insights']
   ];
   $('#figs').innerHTML = f.map(([b, s]) => `<div class="fig"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
 }
