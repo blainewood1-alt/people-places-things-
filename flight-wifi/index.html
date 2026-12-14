@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DL843 Wi‑Fi fly-along</title>
+<meta name="claude:search" content="An interactive fly-along report of in-flight Wi-Fi on a flight from Atlanta to San Diego. A dusk-coloured map traces the flight path with a numbered marker for every speed test; hovering or tapping a marker shows its download, upload, ping and jitter and plays the screen recording of apps loading at that moment. Charts of speed and latency over the flight, findings and a full results table follow. Also known as an in-flight internet speed test log or airline Wi-Fi review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12142a;--sky:#1b1f3d;--panel:#1d2244;--line:#343a66;--ink:#f4f0f7;--mute:#aeabc9;--down:#8ec9ff;--up:#ff9fc4;--good:#6fd8c0;--fair:#d9b3ff;--poor:#ff6f61;--land:#262b52}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:linear-gradient(180deg,#1a1d3e 0%,#2b2552 55%,#4a2f5e 100%);padding-bottom:28px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px;max-width:20ch}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px}
+.meta{color:var(--mute);margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:18px 28px;margin-top:26px}
+.fig b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-weight:800}
+.fig span{color:var(--mute);font-size:15px}
+.fig b small{font-size:.5em;font-weight:600;color:var(--mute);margin-left:4px}
+#stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:980px){#stage{grid-template-columns:minmax(0,1fr)}}
+#mapbox{background:var(--sky);border-radius:14px;overflow:hidden;position:relative}
+#map{display:block;width:100%;height:auto}
+#map .st{fill:var(--land);stroke:#3a4074;stroke-width:.8}
+#map .trk{fill:none;stroke:#f4f0f7;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+#map .glow{fill:none;stroke:#ff9fc4;stroke-width:9;opacity:.16;stroke-linecap:round}
+#map .ap circle{fill:var(--ink)}#map .ap text{fill:var(--ink);font-weight:800;font-size:22px}
+#map .ap tspan{fill:var(--mute);font-weight:400;font-size:16px}
+#map .mk{cursor:pointer}
+#map .mk circle{stroke:#12142a;stroke-width:3}
+#map .mk text{font-size:15px;font-weight:800;fill:#12142a;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#map .mk.on circle{stroke:var(--ink);stroke-width:4}
+#map .mk:focus{outline:none}#map .mk:focus-visible circle{stroke:#fff;stroke-width:5}
+.hint{position:absolute;left:16px;bottom:12px;color:var(--mute);font-size:14px;margin:0}
+.keyrow{display:flex;flex-wrap:wrap;gap:6px 16px;position:absolute;right:16px;top:12px;font-size:14px;color:var(--mute)}
+.keyrow i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#card{background:var(--panel);border-radius:14px;padding:18px 20px 20px}
+#card h3{margin:0;font-size:24px;line-height:1.15}
+#card .where{color:var(--mute);margin:2px 0 14px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.nums div{background:#151937;border-radius:10px;padding:8px 10px}
+.nums b{display:block;font-size:22px;line-height:1.1}
+.nums span{font-size:13px;color:var(--mute)}
+@media(max-width:420px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pill{display:inline-block;border-radius:99px;padding:2px 12px;font-weight:800;font-size:14px;color:#12142a;margin-right:8px}
+.note{margin:10px 0 12px}
+.vid{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:14px;align-items:start}
+.vid video,.vid img{width:100%;border-radius:10px;background:#000;display:block;aspect-ratio:540/1174;object-fit:cover}
+.vid p{font-size:14px;color:var(--mute);margin:0 0 8px}
+.vid .shot{max-width:110px;aspect-ratio:auto;margin-top:6px}
+.none{color:var(--mute);font-size:15px}
+.nav{display:flex;gap:10px;margin-top:14px}
+button{font:inherit;font-weight:600;color:var(--ink);background:#2a3060;border:0;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:#353c74}button:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px;margin-top:18px}
+.chart h3{margin:0 0 2px;font-size:19px}.chart p{color:var(--mute);font-size:14px;margin:0 0 6px}
+.chart svg{display:block;width:100%;height:260px;overflow:visible}
+.chart .ax{stroke:var(--line)}.chart text{fill:var(--mute);font-size:13px}
+.chart .dot{cursor:pointer}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-bottom:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px}
+.strip{display:flex;gap:3px;margin-top:10px}
+.strip button{flex:1;min-height:30px;padding:0;border-radius:6px;font-size:13px;color:#12142a;font-weight:800}
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px 32px;margin-top:18px}
+.finds b{display:block;font-size:clamp(28px,3vw,36px);line-height:1.05;color:var(--up)}
+.finds h3{font-size:18px;margin:6px 0 4px}.finds p{color:var(--mute);margin:0}
+.loads{margin-top:28px;display:grid;gap:8px}
+.loads div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.loads .bar{height:22px;border-radius:6px;background:linear-gradient(90deg,var(--fair),var(--poor));display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#12142a;font-weight:800;font-size:13px}
+.loads .bar.g{background:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.on{background:#1f2449}
+td.r b{color:#12142a;border-radius:99px;padding:1px 9px;font-size:13px}
+.alt{background:#171a35}
+.notes{columns:2 320px;column-gap:40px;color:var(--mute);font-size:15px}
+.notes p{break-inside:avoid}
+.notes b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>The speed held up. The first loads didn't.</h1>
+  <p class="meta" id="sub">Delta flight DL843 · Atlanta to San Diego · Sunday, December 13, 2026 · Airbus A321 · Viasat in-flight Wi‑Fi</p>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:20px">
+ <div class="wrap" id="stage">
+  <div id="mapbox">
+   <svg id="map" role="img" aria-label="Map of the flight path from Atlanta to San Diego with a numbered marker at each Wi-Fi test"></svg>
+   <div class="keyrow"><span><i style="background:var(--good)"></i>Good</span><span><i style="background:var(--fair)"></i>Fair</span><span><i style="background:var(--poor)"></i>Poor</span><span><i style="background:#8a88a8"></i>No recording</span></div>
+   <p class="hint">Hover or tap a marker to see that test and its recording.</p>
+  </div>
+  <article id="card" aria-live="polite"><p class="none">Loading the flight…</p></article>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Download stayed usable all the way; delay never went below 0.7 seconds</h2>
+  <p class="meta">Each dot is one Speedtest. Times are Eastern, from the phone. Tap a dot to open that test above.</p>
+  <div class="charts">
+   <div class="chart"><h3>Speed, Mbps</h3><div class="legend"><span><i style="background:var(--down)"></i>Download</span><span><i style="background:var(--up)"></i>Upload</span></div><svg id="c1"></svg></div>
+   <div class="chart"><h3>Ping, milliseconds</h3><div class="legend"><span><i style="background:var(--down)"></i>Idle</span><span><i style="background:var(--up)"></i>While downloading</span></div><svg id="c2"></svg></div>
+  </div>
+  <p class="meta" style="margin-top:14px">How each test felt, from its screen recording:</p>
+  <div class="strip" id="strip"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>What the recordings show</h2>
+  <div class="finds" id="finds"></div>
+  <h3 style="margin:34px 0 4px;font-size:19px">Longest first load seen in each recording</h3>
+  <p class="meta">Seconds from opening an app or entering an address until content appeared.</p>
+  <div class="loads" id="loads"></div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Every test</h2>
+  <p class="meta" style="margin-bottom:14px">Select a row to show it on the map.</p>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Test</th><th>Time (ET)</th><th>Where</th><th>Down</th><th>Up</th><th>Ping idle / loaded</th><th>Jitter</th><th>Feel</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>How this was measured</h2>
+  <div class="notes">
+   <p><b>Speed tests.</b> Speedtest by Ookla on an iPhone, connected to the plane's Wi‑Fi in airplane mode. The app picked servers in Atlanta for every test (Hivelocity, Conexon, Prestige Technology Systems, then Comcast from test 14), so ping includes the trip back east as well as the satellite hop.</p>
+   <p><b>Position.</b> Each test is placed on the FlightAware track of DAL843 at the closest recorded point, within three minutes of the test. Test 1 ran before takeoff and is placed at the Atlanta airport.</p>
+   <p><b>Experience.</b> Right after most tests the traveler screen-recorded everyday apps and sites. The note on each test summarizes what its recording shows. Good: loads quickly and scrolls smoothly. Fair: a first load of about 6 to 9 seconds or more. Poor: waits of 10 seconds or more on more than one item, or content still not loaded when the recording ends. Test 1 has no recording.</p>
+   <p><b>Two caveats.</b> Recordings 5 to 16 opened apps by hand, so their timings are close but not identical runs. In test 16, Prime Video refused to play because screen recording blocks protected video (HDCP); that is not a Wi‑Fi failure.</p>
+   <p id="trackline"></p>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col = r => r ? `var(--${r})` : '#8a88a8';
+const t12 = s => { const [h, m] = s.split(':').map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const mins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const med = a => { const b = [...a].sort((x, y) => x - y), i = b.length >> 1; return b.length % 2 ? b[i] : (b[i - 1] + b[i]) / 2; };
+const fmt = v => v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10);
+let D, T = [], cur = 0;
+
+const LOADS = [
+  ['hilton.com (test 13)', 40], ['nike.com (test 10)', 18], ['CNBC story with video (test 6)', 14], ['CNBC article (test 7)', 14],
+  ['CNN launch screen (test 14)', 12], ['CNN launch screen (test 9)', 11], ['BBC video start (test 7)', 10],
+  ['ESPN launch (test 12)', 9], ['Prime Video home (test 16)', 8], ['YouTube home feed (test 2)', 7],
+  ['Instagram feed (tests 3, 4)', 3], ['Spotify home (test 16)', 3], ['Google search results (test 15)', 2]
+];
+
+function figs() {
+  const cruise = T.filter(t => t.n >= 3 && t.n <= 15);
+  const f = [
+    [`${fmt(med(cruise.map(t => t.down)))}<small>Mbps</small>`, `median download at cruise; ${fmt(Math.min(...cruise.map(t => t.down)))} to ${fmt(Math.max(...cruise.map(t => t.down)))} Mbps`],
+    [`${fmt(med(T.map(t => t.ping.idle)))}<small>ms</small>`, `median idle ping, up to ${(Math.max(...T.map(t => t.ping.download)) / 1000).toFixed(1)} s while downloading`],
+    [`40<small>s</small>`, 'longest wait for a page, hilton.com in Safari'],
+    [`${T.length}`, `speed tests, ${T.filter(t => t.media.length).length} with a screen recording`]
+  ];
+  $('#figs').innerHTML = f.map(([b, s]) => `<div class="fig"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+}
+
+function map() {
+  const [W, H] = D.view, svg = $('#map');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const tr = D.track.map(p => p[0] + ',' + p[1]).join(' ');
+  const ap = D.airports.map(a => {
+    const right = a.code === 'ATL';
+    return `<g class="ap"><circle cx="${a.xy[0]}" cy="${a.xy[1]}" r="6"/><text x="${a.xy[0] + (right ? 14 : -14)}" y="${a.xy[1] + 34}" text-anchor="${right ? 'start' : 'end'}">${esc(a.code)} <tspan>${esc(a.name)}</tspan></text></g>`;
+  }).join('');
+  const last = D.track[D.track.length - 1];
+  const prev = D.track[Math.max(0, D.track.length - 4)];
+  const ang = Math.atan2(last[1] - prev[1], last[0] - prev[0]) * 180 / Math.PI;
+  const plane = `<g transform="translate(${last[0]},${last[1]}) rotate(${ang})" fill="#fff"><path d="M14 0 L4 -2 L-4 -13 L-8 -13 L-3 -2 L-10 -2 L-13 -6 L-15 -6 L-13 0 L-15 6 L-13 6 L-10 2 L-3 2 L-8 13 L-4 13 L4 2 Z"/></g>`;
+  // spread markers that sit almost on top of each other (tests 1 and 2 near ATL)
+  const placed = [];
+  const mk = T.filter(t => t.xy).map((t, i) => {
+    let [x, y] = t.xy;
+    for (const p of placed) if (Math.hypot(p[0] - x, p[1] - y) < 26) y -= 28;
+    placed.push([x, y]);
+    const leader = (y !== t.xy[1]) ? `<line x1="${t.xy[0]}" y1="${t.xy[1]}" x2="${x}" y2="${y}" stroke="#f4f0f7" stroke-width="1.5" opacity=".6"/>` : '';
+    return `${leader}<g class="mk" data-i="${T.indexOf(t)}" tabindex="0" role="button" aria-label="Test ${t.n}, ${esc(t12(t.time))}"><circle cx="${x}" cy="${y}" r="13" fill="${col(t.rating)}"/><text x="${x}" y="${y}">${t.n}</text></g>`;
+  }).join('');
+  svg.innerHTML = D.states.map(d => `<path class="st" d="${d}"/>`).join('') +
+    `<polyline class="glow" points="${tr}"/><polyline class="trk" points="${tr}"/>` + ap + plane + mk;
+  svg.querySelectorAll('.mk').forEach(g => {
+    const i = +g.dataset.i;
+    g.addEventListener('mouseenter', () => show(i));
+    g.addEventListener('click', () => show(i));
+    g.addEventListener('focus', () => show(i));
+  });
+}
+
+function show(i) {
+  if (i < 0 || i >= T.length) return;
+  if (i === cur && $('#card').dataset.n == T[i].n) return;
+  cur = i;
+  const t = T[i], p = t.pos;
+  const alt = p ? (p.alt_ft ? `${p.alt_ft.toLocaleString()} ft, ${p.groundspeed_kt} kt` : 'On the ground') : '';
+  const m = t.media[0];
+  const media = m ? `<div class="vid"><video src="${esc(m.src)}" poster="${esc(m.poster)}" muted playsinline loop autoplay controls preload="metadata"></video>
+     <div><p>Recorded ${esc(t12(m.at))} ET · ${Math.round(m.dur)} s · ${esc(m.how)}</p><p>${esc(m.caption)}</p><a href="${esc(t.shot)}" target="_blank" rel="noopener"><img class="shot" src="${esc(t.shot)}" alt="Speedtest result screenshot for test ${t.n}"></a></div></div>`
+    : `<div class="vid"><img src="${esc(t.shot)}" alt="Speedtest result screenshot for test ${t.n}"><p class="none">No screen recording for this test. Speeds only.</p></div>`;
+  $('#card').dataset.n = t.n;
+  $('#card').innerHTML = `<h3>Test ${t.n} · ${esc(t12(t.time))} ET</h3>
+    <p class="where">${esc(t.place)}${alt ? ' · ' + esc(alt) : ''}</p>
+    <div class="nums"><div><b>${fmt(t.down)}</b><span>Mbps down</span></div><div><b>${fmt(t.up)}</b><span>Mbps up</span></div><div><b>${t.ping.idle}</b><span>ms ping idle</span></div><div><b>${t.jitter}</b><span>ms jitter</span></div></div>
+    ${t.rating ? `<p class="note"><span class="pill" style="background:${col(t.rating)}">${esc(t.rating[0].toUpperCase() + t.rating.slice(1))}</span>${esc(t.note)}</p>` : ''}
+    ${media}
+    <div class="nav"><button id="pv" ${i === 0 ? 'disabled' : ''}>Previous test</button><button id="nx" ${i === T.length - 1 ? 'disabled' : ''}>Next test</button></div>`;
+  $('#pv').onclick = () => show(cur - 1);
+  $('#nx').onclick = () => show(cur + 1);
+  document.querySelectorAll('#map .mk').forEach(g => g.classList.toggle('on', +g.dataset.i === i));
+  document.querySelectorAll('#tbl tbody tr').forEach((r, k) => r.classList.toggle('on', k === i));
+  document.querySelectorAll('.chart .dot').forEach(c => c.setAttribute('r', +c.dataset.i === i ? 7 : 4.5));
+  const v = $('#card video'); if (v) v.play().catch(() => {});
+}
+
+function chart(svg, series, max, unit) {
+  const draw = () => {
+    const W = svg.clientWidth, H = 260, L = 44, R = 10, Tp = 10, B = 28;
+    const x0 = mins(T[0].time) - 10, x1 = mins(T[T.length - 1].time) + 10;
+    const X = v => L + (mins(v) - x0) / (x1 - x0) * (W - L - R), Y = v => Tp + (1 - v / max) * (H - Tp - B);
+    const ticks = []; for (let v = 0; v <= max; v += max / 4) ticks.push(v);
+    const hours = []; for (let h = Math.ceil(x0 / 60) * 60; h <= x1; h += 60) hours.push(h);
+    let s = ticks.map(v => `<line class="ax" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" opacity="${v ? .5 : 1}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v >= 1000 ? v / 1000 + 'k' : v}</text>`).join('');
+    s += hours.map(h => { const x = L + (h - x0) / (x1 - x0) * (W - L - R); return `<text x="${x}" y="${H - 6}" text-anchor="middle">${(Math.floor(h / 60) % 12) || 12} PM</text>`; }).join('');
+    for (const [key, c] of series) {
+      s += `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${T.map(t => X(t.time) + ',' + Y(key(t))).join(' ')}"/>`;
+      s += T.map((t, i) => `<circle class="dot" data-i="${i}" cx="${X(t.time)}" cy="${Y(key(t))}" r="${i === cur ? 7 : 4.5}" fill="${c}" stroke="#12142a" stroke-width="2"><title>Test ${t.n}: ${fmt(key(t))} ${unit}</title></circle>`).join('');
+    }
+    svg.innerHTML = s;
+    svg.querySelectorAll('.dot').forEach(d => { d.addEventListener('click', () => { show(+d.dataset.i); $('#stage').scrollIntoView({ behavior: 'smooth' }); }); d.addEventListener('mouseenter', () => show(+d.dataset.i)); });
+  };
+  const ro = new ResizeObserver(draw); ro.observe(svg);
+}
+
+function rest() {
+  $('#strip').innerHTML = T.map((t, i) => `<button style="background:${col(t.rating)}" data-i="${i}" aria-label="Test ${t.n}: ${esc(t.rating || 'no recording')}">${t.n}</button>`).join('');
+  $('#strip').querySelectorAll('button').forEach(b => b.onclick = () => { show(+b.dataset.i); $('#stage').scrollIntoView({ behavior: 'smooth' }); });
+
+  const cruise = T.filter(t => t.n >= 3 && t.n <= 15), near = T.filter(t => t.n <= 2);
+  const F = [
+    [`${fmt(Math.min(...near.map(t => t.down)))}–${fmt(Math.max(...near.map(t => t.down)))} Mbps`, 'Fastest near Atlanta', 'Taxiing and climbing out, download topped 190 Mbps. From cruise altitude on it settled between about 40 and 100 Mbps.'],
+    ['3 s vs 9–40 s', 'Feeds load fast, heavy pages don\'t', 'Instagram, YouTube\'s home feed, Spotify and Google loaded in 2 to 7 seconds. News and sports apps took 9 to 14 seconds, and image-heavy shopping and hotel sites 18 to 40 seconds on first load.'],
+    ['No link to speed', 'The numbers don\'t predict the wait', 'The slowest page, hilton.com, came at 54.7 Mbps; nike.com took 18 seconds at 96 Mbps, the fastest test at cruise. Delay of 0.7 to 2.5 seconds per round trip is what stretches a first load.'],
+    [`${fmt(Math.min(...T.map(t => t.up)))} Mbps`, 'Upload sagged late', `Upload held near 33 to 42 Mbps mid-flight, then dipped to 15 Mbps over Oklahoma and New Mexico and to ${fmt(Math.min(...T.map(t => t.up)))} Mbps on descent. Fine for messages, slow for sending video.`]
+  ];
+  $('#finds').innerHTML = F.map(([b, h, p]) => `<div><b>${esc(b)}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+  const mx = 40;
+  $('#loads').innerHTML = LOADS.map(([l, s]) => `<div><span>${esc(l)}</span><div class="bar ${s < 6 ? 'g' : ''}" style="width:${Math.max(8, s / mx * 100)}%">${s} s</div></div>`).join('');
+
+  $('#tbl tbody').innerHTML = T.map((t, i) => `<tr data-i="${i}"><td>${t.n}</td><td>${esc(t12(t.time))}</td><td>${esc(t.place)}</td><td>${fmt(t.down)}</td><td>${fmt(t.up)}</td><td>${t.ping.idle} / ${t.ping.download}</td><td>${t.jitter}</td><td class="r">${t.rating ? `<b style="background:${col(t.rating)}">${esc(t.rating)}</b>` : '—'}</td></tr>`).join('');
+  $('#tbl tbody').querySelectorAll('tr').forEach(r => r.onclick = () => { show(+r.dataset.i); $('#stage').scrollIntoView({ behavior: 'smooth' }); });
+
+  const lt = D.flight.times_utc.landingTimes || {};
+  const loc = iso => iso ? new Date(iso).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }) + ' PT' : '';
+  $('#trackline').textContent = `Flight path: ${D.track.length} FlightAware position reports. Took off ${new Date(D.flight.times_utc.takeoffTimes.actual).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })} ET; ${lt.actual ? 'landed ' + loc(lt.actual) : 'estimated landing ' + loc(lt.estimated) + ' (the plane marks the last position received)'}.`;
+}
+
+document.addEventListener('keydown', e => { if (e.target.closest('input,textarea,video')) return; if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+
+fetch('page-data.json').then(r => r.json()).then(d => {
+  D = d; T = d.tests;
+  figs(); map(); rest();
+  chart($('#c1'), [[t => t.down, 'var(--down)'], [t => t.up, 'var(--up)']], 240, 'Mbps');
+  chart($('#c2'), [[t => t.ping.idle, 'var(--down)'], [t => t.ping.download, 'var(--up)']], 2800, 'ms');
+  const start = T.findIndex(t => t.n === 13);
+  cur = -1; show(start >= 0 ? start : 0);
+}).catch(() => { $('#card').innerHTML = '<p class="none">The flight data could not be loaded.</p>'; });
+}
+</script>
+</body>
+</html>
