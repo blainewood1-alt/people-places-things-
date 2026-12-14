@@ -693,5 +693,45 @@
   "observations": [
     "Recordings show scrolling feeds (Instagram, YouTube home, photo apps) stay quick once loaded, while news and sports apps (CNBC, CNN, ESPN, BBC video) and image-heavy websites (nike.com, hilton.com) have the longest first-load waits, about 9-40 s, regardless of measured speed."
   ],
-  "experience_policy": "Each test's experience note is Claude's summary of that test's screen recording, at the traveler's request. Rating: good = loads quickly and scrolls smoothly; fair = a first load of about 6-9 s or more; poor = 10 s+ waits on more than one item, or content not loaded by the end."
+  "experience_policy": "Each test's experience note is Claude's summary of that test's screen recording, at the traveler's request. Rating: good = loads quickly and scrolls smoothly; fair = a first load of about 6-9 s or more; poor = 10 s+ waits on more than one item, or content not loaded by the end.",
+  "satellite_timeline": {
+    "source": "Viasat Insights, 'Satellite Beam Number Used' chart (screens/insights-satellite-beams.jpg). Times read off the chart, accurate to about 2 minutes.",
+    "segments": [
+      {
+        "sat": "VS3-F2",
+        "name": "ViaSat-3 F2",
+        "start_utc": "2026-12-13T19:19:00Z",
+        "end_utc": "2026-12-13T23:45:00Z"
+      },
+      {
+        "sat": "SES17",
+        "name": "SES-17",
+        "start_utc": "2026-12-13T23:45:00Z",
+        "end_utc": "2026-12-14T00:02:00Z"
+      },
+      {
+        "sat": "VS2",
+        "name": "ViaSat-2",
+        "start_utc": "2026-12-14T00:02:00Z",
+        "end_utc": "2026-12-14T00:40:00Z"
+      }
+    ],
+    "handovers": [
+      {
+        "utc": "2026-12-13T20:04:00Z",
+        "kind": "beam",
+        "note": "Beam handover on ViaSat-3 F2"
+      },
+      {
+        "utc": "2026-12-13T23:45:00Z",
+        "kind": "satellite",
+        "note": "Handover to SES-17"
+      },
+      {
+        "utc": "2026-12-14T00:02:00Z",
+        "kind": "satellite",
+        "note": "Handover to ViaSat-2"
+      }
+    ]
+  }
 }

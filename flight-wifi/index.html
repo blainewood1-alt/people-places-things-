@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DL843 Wi‑Fi fly-along</title>
-<meta name="claude:search" content="An interactive fly-along report of in-flight Wi-Fi on a flight from Atlanta to San Diego. A dusk-coloured map traces the flight path with a numbered marker for every speed test; hovering or tapping a marker shows its download, upload, ping and jitter and plays the screen recording of apps loading at that moment. Charts of speed and latency over the flight, findings and a full results table follow. Also known as an in-flight internet speed test log or airline Wi-Fi review.">
+<meta name="claude:search" content="An interactive fly-along report of in-flight Wi-Fi on a flight from Atlanta to San Diego. A dusk-coloured map traces the flight path with a numbered marker for every speed test; hovering or tapping a marker shows its download, upload, ping and jitter and plays the screen recording of apps loading at that moment. The path is colored by the satellite that carried the connection, with handovers marked. Charts of speed and latency over the flight, findings and a full results table follow. Also known as an in-flight internet speed test log or airline Wi-Fi review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -33,13 +33,14 @@ p{margin:0 0 12px}
 #map .ap circle{fill:var(--ink)}#map .ap text{fill:var(--ink);font-weight:800;font-size:22px}
 #map .ap tspan{fill:var(--mute);font-weight:400;font-size:16px}
 #map .mk{cursor:pointer}
+#map .ho text{fill:var(--ink);font-size:15px}#map .ho tspan+tspan{fill:var(--mute)}
 #map .mk circle{stroke:#12142a;stroke-width:3}
 #map .mk text{font-size:15px;font-weight:800;fill:#12142a;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #map .mk.on circle{stroke:var(--ink);stroke-width:4}
 #map .mk:focus{outline:none}#map .mk:focus-visible circle{stroke:#fff;stroke-width:5}
 .hint{position:absolute;left:16px;bottom:12px;color:var(--mute);font-size:14px;margin:0}
 .keyrow{display:flex;flex-wrap:wrap;gap:6px 16px;position:absolute;right:16px;top:12px;font-size:14px;color:var(--mute)}
-.keyrow i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.keyrow i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}.keyrow{justify-content:flex-end;max-width:60%}.keyrow i.ln{width:18px;height:4px;border-radius:2px;vertical-align:3px}
 #card{background:var(--panel);border-radius:14px;padding:18px 20px 20px}
 #card h3{margin:0;font-size:24px;line-height:1.15}
 #card .where{color:var(--mute);margin:2px 0 14px}
@@ -102,7 +103,7 @@ td.r b{color:#12142a;border-radius:99px;padding:1px 9px;font-size:13px}
  <div class="wrap" id="stage">
   <div id="mapbox">
    <svg id="map" role="img" aria-label="Map of the flight path from Atlanta to San Diego with a numbered marker at each Wi-Fi test"></svg>
-   <div class="keyrow"><span><i style="background:var(--good)"></i>Good</span><span><i style="background:var(--fair)"></i>Fair</span><span><i style="background:var(--poor)"></i>Poor</span><span><i style="background:#8a88a8"></i>No recording</span></div>
+   <div class="keyrow"><span><i style="background:var(--good)"></i>Good</span><span><i style="background:var(--fair)"></i>Fair</span><span><i style="background:var(--poor)"></i>Poor</span><span><i style="background:#8a88a8"></i>No recording</span><span style="flex-basis:100%;height:0"></span><span><i class="ln" style="background:#f4f0f7"></i>ViaSat-3 F2</span><span><i class="ln" style="background:#7fe3ff"></i>SES-17</span><span><i class="ln" style="background:#ffb36b"></i>ViaSat-2</span></div>
    <p class="hint">Hover or tap a marker to see that test and its recording.</p>
   </div>
   <article id="card" aria-live="polite"><p class="none">Loading the flight…</p></article>
@@ -137,7 +138,7 @@ td.r b{color:#12142a;border-radius:99px;padding:1px 9px;font-size:13px}
  <div class="wrap">
   <h2>Every test</h2>
   <p class="meta" style="margin-bottom:14px">Select a row to show it on the map.</p>
-  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Test</th><th>Time (ET)</th><th>Where</th><th>Down</th><th>Up</th><th>Ping idle / loaded</th><th>Jitter</th><th>Feel</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Test</th><th>Time (ET)</th><th>Where</th><th>Down</th><th>Up</th><th>Ping idle / loaded</th><th>Jitter</th><th>Satellite</th><th>Feel</th></tr></thead><tbody></tbody></table></div>
  </div>
 </section>
 
@@ -149,6 +150,7 @@ td.r b{color:#12142a;border-radius:99px;padding:1px 9px;font-size:13px}
    <p><b>Position.</b> Each test is placed on the FlightAware track of DAL843 at the closest recorded point, within three minutes of the test. Test 1 ran before takeoff and is placed at the Atlanta airport. Test 17 ran during the landing roll in San Diego; the phone showed 4:11 PM Pacific, listed here as 7:11 PM Eastern like the rest.</p>
    <p><b>Experience.</b> Right after most tests the traveler screen-recorded everyday apps and sites. The note on each test summarizes what its recording shows. Good: loads quickly and scrolls smoothly. Fair: a first load of about 6 to 9 seconds or more. Poor: waits of 10 seconds or more on more than one item, or content still not loaded when the recording ends. Test 1 has no recording.</p>
    <p><b>Two caveats.</b> Recordings 5 to 17 opened apps by hand, so their timings are close but not identical runs. The first 25 seconds of the landing recording (test 17), in the Delta app, are cut from the page because they show a boarding pass. In test 16, Prime Video refused to play because screen recording blocks protected video (HDCP); that is not a Wi‑Fi failure.</p>
+   <p><b>Satellites.</b> The flight path is colored by the satellite in use, read from the airline's Viasat Insights beam chart to within about two minutes: ViaSat-3 F2 from before departure until about 3:45 PM Pacific, with one beam handover at about 3:04 PM Eastern, between tests 2 and 3, the point where download fell from 197 to about 50 Mbps; then SES-17 until about 4:02 PM Pacific; then ViaSat-2 through landing and taxi. Test 16 ran right at the switch to SES-17.</p>
    <p id="trackline"></p>
   </div>
  </div>
@@ -164,6 +166,7 @@ const mins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; 
 const med = a => { const b = [...a].sort((x, y) => x - y), i = b.length >> 1; return b.length % 2 ? b[i] : (b[i - 1] + b[i]) / 2; };
 const fmt = v => v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10);
 let D, T = [], cur = 0;
+const SC = { 'VS3-F2': '#f4f0f7', 'SES17': '#7fe3ff', 'VS2': '#ffb36b' };
 
 const LOADS = [
   ['hilton.com', 40, 13], ['nike.com', 18, 10], ['CNBC story with video', 14, 6], ['CNBC article', 14, 7],
@@ -189,8 +192,8 @@ function map() {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const tr = D.track.map(p => p[0] + ',' + p[1]).join(' ');
   const ap = D.airports.map(a => {
-    const right = a.code === 'ATL';
-    return `<g class="ap"><circle cx="${a.xy[0]}" cy="${a.xy[1]}" r="6"/><text x="${a.xy[0] + (right ? 14 : -14)}" y="${a.xy[1] + 34}" text-anchor="${right ? 'start' : 'end'}">${esc(a.code)} <tspan>${esc(a.name)}</tspan></text></g>`;
+    const east = a.code === 'ATL';
+    return `<g class="ap"><circle cx="${a.xy[0]}" cy="${a.xy[1]}" r="6"/><text x="${a.xy[0] + (east ? 20 : -20)}" y="${a.xy[1] + 34}" text-anchor="${east ? 'end' : 'start'}">${esc(a.code)} <tspan>${esc(a.name)}</tspan></text></g>`;
   }).join('');
   const last = D.track[D.track.length - 1];
   const prev = D.track[Math.max(0, D.track.length - 4)];
@@ -206,8 +209,24 @@ function map() {
     const leader = (y !== t.xy[1]) ? `<line x1="${t.xy[0]}" y1="${t.xy[1]}" x2="${x}" y2="${y}" stroke="#f4f0f7" stroke-width="1.5" opacity=".6"/>` : '';
     return `${leader}<g class="mk" data-i="${T.indexOf(t)}" tabindex="0" role="button" aria-label="Test ${t.n}, ${esc(t12(t.time))}"><circle cx="${x}" cy="${y}" r="13" fill="${col(t.rating)}"/><text x="${x}" y="${y}">${t.n}</text></g>`;
   }).join('');
+  const segs = D.sats.segments.map(g => { const pts = D.track.filter(p => p[4] >= g.start - 40 && p[4] <= g.end + 40); return pts.length > 1 ? `<polyline class="trk" style="stroke:${SC[g.sat]}" points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}"/>` : ''; }).join('');
+  const LBL = { 'beam': [-40, -80, 'end'], 'SES-17': [30, -80, 'start'] };
+  const san = D.airports.find(a => a.code === 'SAN').xy;
+  const ho = D.sats.handovers.map(h => {
+    const [x, y] = h.xy, key = h.kind === 'beam' ? 'beam' : h.note.replace('Handover to ', '');
+    const [dx, dy, anc] = LBL[key] || [0, -60, 'middle'];
+    const tz = h.kind === 'beam' ? ['America/New_York', 'ET'] : ['America/Los_Angeles', 'PT'];
+    const tm = new Date(h.t * 1000).toLocaleTimeString('en-US', { timeZone: tz[0], hour: 'numeric', minute: '2-digit' }) + ' ' + tz[1];
+    const line1 = h.kind === 'beam' ? 'Beam handover' : 'Switched to ' + key;
+    const fill = h.kind === 'beam' ? '#f4f0f7' : SC[key === 'SES-17' ? 'SES17' : 'VS2'];
+    if (!LBL[key]) { // last switch sits on top of San Diego: label it under the airport name, no leader line
+      const lx = san[0] - 20, ly = san[1] + 64;
+      return `<g class="ho"><rect x="${x - 6}" y="${y - 6}" width="12" height="12" transform="rotate(45 ${x} ${y})" fill="${fill}" stroke="#12142a" stroke-width="2.5"/><rect x="${lx}" y="${ly - 11}" width="10" height="10" transform="rotate(45 ${lx + 5} ${ly - 6})" fill="${fill}"/><text x="${lx + 16}" y="${ly}"><tspan font-weight="800">${esc(line1)}</tspan><tspan x="${lx + 16}" dy="18">about ${esc(tm)}, before landing</tspan></text></g>`;
+    }
+    return `<g class="ho"><line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + dy - (dy < 0 ? -6 : 18)}" stroke="#aeabc9" stroke-width="1.2"/><rect x="${x - 6}" y="${y - 6}" width="12" height="12" transform="rotate(45 ${x} ${y})" fill="${fill}" stroke="#12142a" stroke-width="2.5"/><text x="${x + dx}" y="${y + dy}" text-anchor="${anc}"><tspan x="${x + dx}" font-weight="800">${esc(line1)}</tspan><tspan x="${x + dx}" dy="18">about ${esc(tm)}</tspan></text></g>`;
+  }).join('');
   svg.innerHTML = D.states.map(d => `<path class="st" d="${d}"/>`).join('') +
-    `<polyline class="glow" points="${tr}"/><polyline class="trk" points="${tr}"/>` + ap + plane + mk;
+    `<polyline class="glow" points="${tr}"/>` + segs + ap + plane + ho + mk;
   svg.querySelectorAll('.mk').forEach(g => {
     const i = +g.dataset.i;
     g.addEventListener('mouseenter', () => show(i));
@@ -228,7 +247,7 @@ function show(i) {
     : `<div class="vid"><img src="${esc(t.shot)}" alt="Speedtest result screenshot for test ${t.n}"><p class="none">No screen recording for this test. Speeds only.</p></div>`;
   $('#card').dataset.n = t.n;
   $('#card').innerHTML = `<h3>Test ${t.n} · ${esc(t12(t.time))} ET</h3>
-    <p class="where">${esc(t.place)}${alt ? ' · ' + esc(alt) : ''}</p>
+    <p class="where">${esc(t.place)}${alt ? ' · ' + esc(alt) : ''}${t.sat ? `<br>Satellite: <span style="color:${SC[t.sat.sat]}">${esc(t.sat.name)}</span>${t.sat.near ? ', taken right at the handover, so it may have started on the previous satellite' : ''}` : ''}</p>
     <div class="nums"><div><b>${fmt(t.down)}</b><span>Mbps down</span></div><div><b>${fmt(t.up)}</b><span>Mbps up</span></div><div><b>${t.ping.idle}</b><span>ms ping idle</span></div><div><b>${t.jitter}</b><span>ms jitter</span></div></div>
     ${t.rating ? `<p class="note"><span class="pill" style="background:${col(t.rating)}">${esc(t.rating[0].toUpperCase() + t.rating.slice(1))}</span>${esc(t.note)}</p>` : ''}
     ${media}
@@ -276,7 +295,7 @@ function rest() {
   $('#loads').innerHTML = LOADS.map(([l, s, n]) => `<button data-n="${n}" aria-label="${esc(l)}, ${s} seconds. Open test ${n}"><span>${esc(l)} <u>test ${n}</u></span><div class="bar ${s < 6 ? 'g' : ''}" style="width:${Math.max(8, s / mx * 100)}%">${s} s</div></button>`).join('');
   $('#loads').querySelectorAll('button').forEach(b => b.onclick = () => { const i = T.findIndex(t => t.n === +b.dataset.n); if (i < 0) return; cur = -1; show(i); $('#stage').scrollIntoView({ behavior: 'smooth' }); });
 
-  $('#tbl tbody').innerHTML = T.map((t, i) => `<tr data-i="${i}"><td>${t.n}</td><td>${esc(t12(t.time))}</td><td>${esc(t.place)}</td><td>${fmt(t.down)}</td><td>${fmt(t.up)}</td><td>${t.ping.idle} / ${t.ping.download}</td><td>${t.jitter}</td><td class="r">${t.rating ? `<b style="background:${col(t.rating)}">${esc(t.rating)}</b>` : '—'}</td></tr>`).join('');
+  $('#tbl tbody').innerHTML = T.map((t, i) => `<tr data-i="${i}"><td>${t.n}</td><td>${esc(t12(t.time))}</td><td>${esc(t.place)}</td><td>${fmt(t.down)}</td><td>${fmt(t.up)}</td><td>${t.ping.idle} / ${t.ping.download}</td><td>${t.jitter}</td><td>${esc(t.sat ? t.sat.name : '')}</td><td class="r">${t.rating ? `<b style="background:${col(t.rating)}">${esc(t.rating)}</b>` : '—'}</td></tr>`).join('');
   $('#tbl tbody').querySelectorAll('tr').forEach(r => r.onclick = () => { show(+r.dataset.i); $('#stage').scrollIntoView({ behavior: 'smooth' }); });
 
   const lt = D.flight.times_utc.landingTimes || {};

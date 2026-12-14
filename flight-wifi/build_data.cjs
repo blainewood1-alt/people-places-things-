@@ -25,6 +25,15 @@ const P = {
   14: 'Over northeast Arizona, near Winslow', 15: 'Over central Arizona, near Prescott',
   16: 'Starting the descent, near Joshua Tree', 17: 'On the ground in San Diego'
 };
+const ts = iso => Date.parse(iso) / 1000;
+const sat = log.satellite_timeline;
+const at = sec => { // interpolate a track position at a time
+  let k = track.findIndex(p => p.timestamp >= sec);
+  if (k <= 0) k = Math.max(1, k < 0 ? track.length - 1 : 1);
+  const a = track[k - 1], b = track[k], f = Math.max(0, Math.min(1, (sec - a.timestamp) / ((b.timestamp - a.timestamp) || 1)));
+  return xy([a.coord[0] + (b.coord[0] - a.coord[0]) * f, a.coord[1] + (b.coord[1] - a.coord[1]) * f]);
+};
+const satOf = iso => { const s = ts(iso); const g = sat.segments.find(g => s >= ts(g.start_utc) && s < ts(g.end_utc)); const near = sat.handovers.filter(h => h.kind === 'satellite').some(h => Math.abs(ts(h.utc) - s) <= 180); return g ? { sat: g.sat, name: g.name, near } : null; };
 const out = {
   flight: { ident: log.flight, date: log.date, route: log.route, aircraft: log.flightaware.aircraft,
     filed_altitude_ft: log.flightaware.filed_altitude_ft, times_utc: log.flightaware.times_utc },
@@ -32,13 +41,15 @@ const out = {
   states: states.map(f => gp(f)).filter(Boolean).map(d => d.replace(/(\d+\.\d)\d+/g, '$1')),
   airports: [{ code: 'ATL', name: 'Atlanta', xy: xy(ATL) }, { code: 'SAN', name: 'San Diego', xy: xy(SAN) }],
   track: track.map(p => [...xy(p.coord), p.alt * 100, p.gs, p.timestamp]),
+  sats: { source: sat.source, segments: sat.segments.map(g => ({ sat: g.sat, name: g.name, start: ts(g.start_utc), end: ts(g.end_utc) })),
+    handovers: sat.handovers.map(h => ({ ...h, t: ts(h.utc), xy: at(ts(h.utc)) })) },
   observations: log.observations, policy: log.experience_policy,
   tests: log.tests.map(t => ({
     n: t.n, time: t.time_local, utc: t.time_utc, down: t.download_mbps, up: t.upload_mbps,
     ping: t.ping_ms, jitter: t.jitter_ms, server: t.server, id: t.speedtest_id, phase: t.phase,
     place: P[t.n] || '', note: t.experience_note, rating: t.experience_rating, source: t.experience_source,
     shot: 'thumbs/' + path.basename(t.screenshot).replace('.png', '.jpg'),
-    pos: t.position || null, xy: t.position ? xy([t.position.lon, t.position.lat]) : null,
+    pos: t.position || null, sat: satOf(t.time_utc), xy: t.position ? xy([t.position.lon, t.position.lat]) : null,
     media: (t.media || []).map(m => ({ src: m.src, poster: m.poster, at: m.recorded_local, dur: m.duration_s, how: m.method || '', caption: m.caption }))
   }))
 };
