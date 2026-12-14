@@ -25,7 +25,7 @@ for t in log['tests']:
     elif track:
         p = min(track, key=lambda p: abs(p['timestamp'] - ts))
         if abs(p['timestamp'] - ts) < 180:
-            t['position'] = {'lon': p['coord'][0], 'lat': p['coord'][1], 'alt_ft': p['alt'] * 100,
+            t['position'] = {'lon': p['coord'][0], 'lat': p['coord'][1], 'alt_ft': (p['alt'] or 0) * 100,
                              'groundspeed_kt': p['gs'], 'track_time_utc': iso(p['timestamp'])}
 json.dump(log, open(logp, 'w'), indent=2)
 for t in log['tests']: print(t['n'], t['time_local'], t.get('position'))

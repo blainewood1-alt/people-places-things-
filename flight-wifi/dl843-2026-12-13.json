@@ -640,8 +640,8 @@
       },
       "landingTimes": {
         "scheduled": "2026-12-13T23:59:00Z",
-        "estimated": "2026-12-14T00:09:00Z",
-        "actual": null
+        "estimated": "2026-12-14T00:10:00Z",
+        "actual": "2026-12-14T00:10:00Z"
       },
       "gateArrivalTimes": {
         "scheduled": "2026-12-14T00:30:00Z",
