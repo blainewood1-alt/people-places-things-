@@ -519,7 +519,8 @@
         C = data;
         original = JSON.stringify(C);
         render();
-        if (mode === 'github' && !token()) toast('To publish, add your GitHub token in Settings.', false, 6000);
+        if (mode === 'github' && !token()) showTokenBanner();
+        if (location.hash === '#settings') openSettings();
       }).catch(function (e) {
         $('#main').innerHTML = '';
         $('#main').appendChild(h('p', { 'class': 'empty', text: 'Could not load the site content: ' + e.message }));
@@ -576,7 +577,7 @@
   function publish() {
     var errs = validate();
     if (errs.length) { errs[0][1](); toast(errs[0][0] + (errs.length > 1 ? ' (and ' + (errs.length - 1) + ' more)' : ''), true); return; }
-    if (mode === 'github' && !token()) { $('#settings').showModal(); return; }
+    if (mode === 'github' && !token()) { openSettings(); return; }
     var btn = $('#publish');
     btn.disabled = true; btn.textContent = 'Publishing…';
     var paths = Object.keys(pending), message = summary();
@@ -656,8 +657,18 @@
   });
   $('#undo').addEventListener('click', undo);
   $('#publish').addEventListener('click', publish);
-  $('#settings-btn').addEventListener('click', function () { $('#token').value = token(); checkToken(); $('#settings').showModal(); });
-  $('#token-save').addEventListener('click', function () { var v = $('#token').value.trim(); if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); checkToken(); });
+  function openSettings() { $('#token').value = token(); checkToken(); if (!$('#settings').open) $('#settings').showModal(); }
+  // Before a token is saved, a bar at the top points to Settings (easy to find on a phone).
+  function showTokenBanner() {
+    if ($('#token-banner')) return;
+    var bar = h('div', { id: 'token-banner', 'class': 'banner' }, [
+      h('span', { text: 'To publish changes, add your GitHub token first.' }),
+      h('button', { 'class': 'primary', text: 'Add token', onclick: openSettings })
+    ]);
+    document.body.insertBefore(bar, $('.layout'));
+  }
+  $('#settings-btn').addEventListener('click', openSettings);
+  $('#token-save').addEventListener('click', function () { var v = $('#token').value.trim(); if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); var bn = $('#token-banner'); if (v && bn) bn.remove(); checkToken(); });
   $('#token-forget').addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); $('#token').value = ''; checkToken(); });
   $('#file-input').addEventListener('change', function () { addFiles(this.files); this.value = ''; });
   var main = $('#main');
