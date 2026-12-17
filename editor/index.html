@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Site editor · Blaine Wood | Photo</title>
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">Site editor <span id="mode"></span></div>
+  <nav class="sections" aria-label="Sections">
+    <button data-section="galleries" class="on">Portfolio</button>
+    <button data-section="commissions">Commissions</button>
+    <button data-section="prints">Single prints</button>
+    <button data-section="sets">Print sets</button>
+    <button data-section="text">Page text</button>
+  </nav>
+  <div class="actions">
+    <span id="status" class="status"></span>
+    <button id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+    <button id="publish" class="primary" disabled>Publish</button>
+    <button id="settings-btn" title="Settings">Settings</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="groups" id="groups"></aside>
+  <main id="main"></main>
+  <aside class="detail" id="detail"></aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Publishing to the live site</h2>
+    <p>The editor saves your changes to GitHub, and the site updates a minute or two later. It needs a GitHub access token that can change this one repository. The token stays in this browser only.</p>
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a>.</li>
+      <li>Name it "Site editor". Under Repository access pick <b>Only select repositories</b> and choose <b>people-places-things-</b>.</li>
+      <li>Under Permissions, set <b>Contents</b> to <b>Read and write</b>. Generate it and paste it below.</li>
+    </ol>
+    <label>GitHub token <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label>
+    <p id="token-check" class="hint"></p>
+    <div class="row">
+      <button type="button" id="token-forget">Forget token</button>
+      <span class="grow"></span>
+      <button type="button" id="token-save" class="primary">Save and check</button>
+      <button value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="picker">
+  <form method="dialog">
+    <h2>Add a photo that's already on the site</h2>
+    <input id="picker-search" type="search" placeholder="Search by title or description">
+    <div id="picker-grid" class="picker-grid"></div>
+    <div class="row"><span class="grow"></span><button value="close">Done</button></div>
+  </form>
+</dialog>
+
+<input type="file" id="file-input" accept="image/*" multiple hidden>
+<script src="editor.js"></script>
+</body>
+</html>
