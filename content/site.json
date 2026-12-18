@@ -454,6 +454,11 @@
      "title": "Ponce City Market"
     },
     {
+     "src": "portfolio/in-bottles.jpg",
+     "alt": "A red vintage Coca-Cola machine beside a sticker-covered door in a dim bar",
+     "title": "In Bottles"
+    },
+    {
      "src": "prints/l1001081.jpg",
      "alt": "The chrome grille of a vintage white car",
      "title": "Hood Ornament"
@@ -497,11 +502,6 @@
      "src": "portfolio/red-car.jpg",
      "alt": "A red sports car parked alone at the end of an empty, weathered concrete garage",
      "title": "Red Car"
-    },
-    {
-     "src": "portfolio/in-bottles.jpg",
-     "alt": "A red vintage Coca-Cola machine beside a sticker-covered door in a dim bar",
-     "title": "In Bottles"
     },
     {
      "src": "portfolio/red-chair.jpg",
