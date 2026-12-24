@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Preview: home page video intro | Blaine Wood | Photo</title>
+<link rel="stylesheet" href="../site.css">
+<style>
+/* Video intro layered over the normal home photo. When the last clip ends the layer fades away and the photo stays. */
+.hero{overflow:hidden}
+.hero .intro-layer, .hero .intro-layer div{padding:0;text-shadow:none;color:inherit}
+.hero .intro-layer{position:absolute;inset:0;z-index:2;background:#0b0b0b;transition:opacity 1.4s ease}
+.intro-layer.done{opacity:0;pointer-events:none}
+.hero > div:not(.intro-layer){transition:opacity 1.2s ease .4s}
+.hero.playing > div:not(.intro-layer){opacity:0}
+
+/* Layout 1: one clip at a time, centered, blurred copy filling the sides */
+.hero .seq .clip{position:absolute;z-index:auto;inset:0;opacity:0;transition:opacity .9s ease}
+.seq .clip.on{opacity:1}
+.seq .clip .fill{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.45)}
+.seq .clip .main{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:9/16;object-fit:cover;box-shadow:0 0 60px rgba(0,0,0,.6)}
+@media (max-aspect-ratio:9/16), (max-width:700px){.seq .clip .main{width:100%;aspect-ratio:auto}}
+
+/* Layout 2: four vertical panels slide in one by one across the hero */
+.panels{display:flex;gap:4px}
+.hero .panels .clip{position:relative;z-index:auto;flex:1;overflow:hidden;opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+.panels .clip.on{opacity:1;transform:none}
+.panels .clip .fill{display:none}
+.panels .clip .main{width:100%;height:100%;object-fit:cover;display:block}
+
+.preview-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;background:rgba(20,20,20,.88);color:#eee;padding:8px 10px;border-radius:6px;font:13px/1.2 Helvetica,Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.preview-bar button{font:inherit;background:#333;color:#fff;border:0;border-radius:4px;padding:7px 11px;cursor:pointer}
+.preview-bar button[aria-pressed="true"]{background:#fff;color:#111}
+.preview-bar span{padding:0 6px;opacity:.75}
+</style>
+</head>
+<body id="top">
+<header class="site-header">
+  <a class="logo" href="../index.html"><span class="logo-text">Blaine Wood | Photo<span>People + Places + Things</span></span></a>
+  <nav aria-label="Main">
+    <a href="../index.html" class="active" aria-current="page">Home</a>
+    <a href="../portfolio.html">Portfolio</a>
+    <a href="../prints.html">Prints</a>
+    <a href="../about.html">About</a>
+    <a href="../contact.html">Contact</a>
+  </nav>
+</header>
+<section class="hero playing" id="hero" style="background-image:url('../images/hero.jpg')">
+  <div class="intro-layer seq" id="intro" aria-hidden="true"></div>
+  <div>
+    <h1>Blaine Wood | Photo</h1>
+    <p>People, places and things around Atlanta and beyond.</p>
+  </div>
+</section>
+<main>
+  <section class="intro">
+    <p>I'm Blaine Wood, an Atlanta photographer who captures images for the love of it. Most days that means street scenes, people, landscapes and whatever the light and shadows are doing. This is where I share my favorites and offer the opportunity to purchase some of my prints. Thank you for the support.</p>
+  </section>
+</main>
+
+<div class="preview-bar">
+  <span>Preview</span>
+  <button type="button" data-mode="seq" aria-pressed="true">One at a time</button>
+  <button type="button" data-mode="panels" aria-pressed="false">Four panels</button>
+  <button type="button" id="replay">Replay</button>
+</div>
+
+<script>
+(function(){
+  var CLIPS = ['intro/clip1-street.mp4','intro/clip2-hillside.mp4','intro/clip3-coast.mp4','intro/clip4-wall.mp4'];
+  var SEQ_EACH = 4000;      // ms each clip is on screen in "one at a time"
+  var PANEL_STEP = 1600;    // ms between panels appearing in "four panels"
+  var PANEL_HOLD = 3200;    // ms all four panels play together before the photo
+  var hero = document.getElementById('hero'), layer = document.getElementById('intro');
+  var timers = [], mode = new URLSearchParams(location.search).get('layout') === 'panels' ? 'panels' : 'seq';
+
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function vid(src, cls){
+    var v = document.createElement('video');
+    v.src = src; v.className = cls; v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
+    v.setAttribute('muted',''); v.setAttribute('playsinline','');
+    return v;
+  }
+  function finish(){ layer.classList.add('done'); hero.classList.remove('playing'); }
+
+  function start(){
+    timers.forEach(clearTimeout); timers = [];
+    layer.className = 'intro-layer ' + mode; layer.innerHTML = '';
+    hero.classList.add('playing');
+    document.querySelectorAll('[data-mode]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === mode); });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches){ finish(); return; }
+
+    var clips = CLIPS.map(function(src){
+      var c = document.createElement('div'); c.className = 'clip';
+      if (mode === 'seq') c.appendChild(vid(src, 'fill'));
+      c.appendChild(vid(src, 'main'));
+      layer.appendChild(c); return c;
+    });
+    function show(c){ c.querySelectorAll('video').forEach(function(v){ v.currentTime = 0; v.play().catch(function(){}); }); c.classList.add('on'); }
+    function hide(c){ c.classList.remove('on'); later(function(){ c.querySelectorAll('video').forEach(function(v){ v.pause(); }); }, 1000); }
+
+    if (mode === 'seq'){
+      clips.forEach(function(c, i){
+        later(function(){ show(c); if (i) hide(clips[i-1]); }, i * SEQ_EACH);
+      });
+      later(finish, clips.length * SEQ_EACH);
+    } else {
+      clips.forEach(function(c, i){ later(function(){ show(c); }, i * PANEL_STEP); });
+      later(finish, (clips.length - 1) * PANEL_STEP + PANEL_HOLD);
+    }
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(function(b){ b.onclick = function(){ mode = b.dataset.mode; start(); }; });
+  document.getElementById('replay').onclick = start;
+  start();
+})();
+</script>
+</body>
+</html>
