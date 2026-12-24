@@ -24,11 +24,13 @@
 
 /* Layout 2: four vertical panels slide in one by one across the hero */
 .panels{display:flex;gap:4px}
-.hero .panels .clip{position:relative;z-index:auto;flex:1;overflow:hidden;opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+.hero .panels .clip{position:relative;z-index:auto;flex:1;overflow:hidden;opacity:0;transform:translateX(-40px);transition:opacity .9s ease,transform .9s ease}
 .panels .clip.on{opacity:1;transform:none}
 .panels .clip .fill{display:none}
 .panels .clip .main{width:100%;height:100%;object-fit:cover;display:block}
 
+/* Phone held sideways: keep the whole hero on screen */
+@media (orientation:landscape) and (max-height:520px){.hero{height:calc(100svh - 64px);min-height:0}}
 .preview-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;background:rgba(20,20,20,.88);color:#eee;padding:8px 10px;border-radius:6px;font:13px/1.2 Helvetica,Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}
 .preview-bar button{font:inherit;background:#333;color:#fff;border:0;border-radius:4px;padding:7px 11px;cursor:pointer}
 .preview-bar button[aria-pressed="true"]{background:#fff;color:#111}
@@ -61,24 +63,22 @@
 
 <div class="preview-bar">
   <span>Preview</span>
-  <button type="button" data-mode="seq" aria-pressed="true">One at a time</button>
-  <button type="button" data-mode="panels" aria-pressed="false">Four panels</button>
   <button type="button" id="replay">Replay</button>
 </div>
 
 <script>
 (function(){
   var CLIPS = ['intro/clip1-street.mp4','intro/clip2-hillside.mp4','intro/clip3-coast.mp4','intro/clip4-wall.mp4'];
-  var SEQ_EACH = 4000;      // ms each clip is on screen in "one at a time"
-  var PANEL_STEP = 1600;    // ms between panels appearing in "four panels"
-  var PANEL_HOLD = 3200;    // ms all four panels play together before the photo
+  var EACH = 2000;          // ms each clip plays before the next one arrives
+  // Wide screens (a phone held sideways, a computer): the clips fill in from the left as four panels and stay.
+  // Tall screens (a phone held upright): one clip at a time, full screen.
   var hero = document.getElementById('hero'), layer = document.getElementById('intro');
-  var timers = [], mode = new URLSearchParams(location.search).get('layout') === 'panels' ? 'panels' : 'seq';
+  var timers = [], mode, wide = matchMedia('(min-aspect-ratio: 1/1)');
 
   function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
   function vid(src, cls){
     var v = document.createElement('video');
-    v.src = src; v.className = cls; v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
+    v.src = src; v.className = cls; v.muted = true; v.playsInline = true; v.loop = false; v.preload = 'auto';
     v.setAttribute('muted',''); v.setAttribute('playsinline','');
     return v;
   }
@@ -86,9 +86,9 @@
 
   function start(){
     timers.forEach(clearTimeout); timers = [];
+    mode = wide.matches ? 'panels' : 'seq';
     layer.className = 'intro-layer ' + mode; layer.innerHTML = '';
     hero.classList.add('playing');
-    document.querySelectorAll('[data-mode]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode === mode); });
     if (matchMedia('(prefers-reduced-motion: reduce)').matches){ finish(); return; }
 
     var clips = CLIPS.map(function(src){
@@ -102,16 +102,15 @@
 
     if (mode === 'seq'){
       clips.forEach(function(c, i){
-        later(function(){ show(c); if (i) hide(clips[i-1]); }, i * SEQ_EACH);
+        later(function(){ show(c); if (i) hide(clips[i-1]); }, i * EACH);
       });
-      later(finish, clips.length * SEQ_EACH);
+      later(finish, clips.length * EACH);
     } else {
-      clips.forEach(function(c, i){ later(function(){ show(c); }, i * PANEL_STEP); });
-      later(finish, (clips.length - 1) * PANEL_STEP + PANEL_HOLD);
+      clips.forEach(function(c, i){ later(function(){ show(c); }, i * EACH); });
+      later(finish, clips.length * EACH);
     }
   }
 
-  document.querySelectorAll('[data-mode]').forEach(function(b){ b.onclick = function(){ mode = b.dataset.mode; start(); }; });
   document.getElementById('replay').onclick = start;
   start();
 })();
