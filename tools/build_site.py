@@ -127,8 +127,9 @@ def size_select(label):
 
 # ---------- Home ----------
 def build_home():
-    body = """<section class="hero" style="background-image:url('%simages/hero.jpg')">
-  <div>
+    body = """<section class="hero intro-playing" id="hero" style="background-image:url('%simages/hero.jpg')">
+  <div class="intro-layer" id="intro" aria-hidden="true"></div>
+  <div class="hero-text">
     <h1>Blaine Wood | Photo</h1>
     <p>%s</p>
   </div>
@@ -156,7 +157,54 @@ def build_home():
   </section>
 </main>""" % (UP, t(TEXT["hero_line"]), t(TEXT["home_intro"]), EMAIL)
     page("index.html", "Blaine Wood | Photo · Atlanta photography", body,
-         "Street, places and portrait photography by Blaine Wood in Atlanta, GA, with fine art prints for sale.")
+         "Street, places and portrait photography by Blaine Wood in Atlanta, GA, with fine art prints for sale.",
+         extra_js=HOME_INTRO_JS % ", ".join("'%simages/intro/%s'" % (UP, c) for c in INTRO_CLIPS))
+
+
+# Video intro on the home photo: four vertical clips, 2 seconds each, then the
+# home photo stays. Wide screens (computer, phone held sideways): the clips fill
+# in from the left as four panels. Tall screens (phone held upright): one clip at
+# a time, full screen. Clips live in images/intro/ (720x1280, muted H.264).
+INTRO_CLIPS = ["clip1-storefront.mp4", "clip2-wall.mp4", "clip3-coast.mp4", "clip4-hillside.mp4"]
+HOME_INTRO_JS = """
+<script>
+(function () {
+  var CLIPS = [%s], EACH = 2000;
+  var hero = document.getElementById('hero'), layer = document.getElementById('intro');
+  var timers = [], ended = false;
+  function finish() {
+    if (ended) return; ended = true;
+    timers.forEach(clearTimeout);
+    layer.classList.add('done'); hero.classList.remove('intro-playing');
+    setTimeout(function () { layer.innerHTML = ''; }, 1600);
+  }
+  if (!layer || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+  var mode = matchMedia('(min-aspect-ratio: 1/1)').matches ? 'panels' : 'seq';
+  layer.className = 'intro-layer ' + mode;
+  layer.onclick = finish;  // tap or click skips straight to the photo
+  var clips = CLIPS.map(function (src) {
+    var c = document.createElement('div'); c.className = 'clip';
+    (mode === 'seq' ? ['fill', 'main'] : ['main']).forEach(function (cls) {
+      var v = document.createElement('video');
+      v.src = src; v.className = cls; v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      c.appendChild(v);
+    });
+    layer.appendChild(c); return c;
+  });
+  function show(c, i) {
+    c.querySelectorAll('video').forEach(function (v) {
+      var p = v.play();
+      // If the browser won't autoplay (for example iPhone low power mode), go straight to the photo.
+      if (p && i === 0) p.catch(finish);
+    });
+    c.classList.add('on');
+    if (mode === 'seq' && i) clips[i - 1].classList.remove('on');
+  }
+  clips.forEach(function (c, i) { timers.push(setTimeout(function () { show(c, i); }, i * EACH)); });
+  timers.push(setTimeout(finish, clips.length * EACH));
+})();
+</script>"""
 
 
 # ---------- Portfolio ----------
