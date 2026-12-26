@@ -1,0 +1,71 @@
+# Larder
+
+A recipe box for one household. It saves recipes from anywhere, plans meals around the food you already have, and lets Claude read it and write plans and grocery lists into it.
+
+## What it does
+
+- **Import** from Instagram, TikTok, YouTube, Facebook, websites, screenshots, cookbook photos or pasted text.
+- **Kitchen** tracks what you have and when it goes off. Suggestions and plans use the soonest to expire first and leave out anything past its date.
+- **Cook in** lets you choose a Dutch oven, a skillet, both together, or another pan, and rewrites the method to suit. Versions are saved with the recipe. You can filter recipes by pan, and plans only use cookware you own.
+- **Plan** drafts a week for you to approve. **Groceries** lists what's missing by aisle, works without a signal, and puts what you bought back into the kitchen.
+- **Cook mode** shows one step at a time, keeps the screen on and runs timers.
+- Scaling, US and metric units, favorites, ratings, tags, an avoid list, printing, sharing, undo, backup and restore, dark mode, and installing to a phone's home screen.
+
+## Run it
+
+Needs Node 22.13 or newer.
+
+```sh
+npm install
+cp .env.example .env    # set APP_PASSWORD and ANTHROPIC_API_KEY
+npm start               # http://localhost:3000
+```
+
+For video reading, also install `ffmpeg` and `yt-dlp` (`pip install "yt-dlp[default]"`, version 2025.11 or newer). Keep yt-dlp updated, because the sites it reads change often.
+
+### What needs an API key
+
+| Without a key | With `ANTHROPIC_API_KEY` |
+| --- | --- |
+| Websites that publish standard recipe data (most do) | Any website |
+| Captions with labelled "Ingredients" and "Method" lists | Any caption, plus transcripts and on-screen text in videos |
+| Plans picked by what's on hand and expiring | Plans that also take requests and can include new recipes |
+| Short tips for each pan | The whole method rewritten for your pans |
+| | Photos, screenshots, receipts, and questions about a recipe |
+
+The key is billed by use. The default model is Claude Opus 5.6, which needs 30-day data retention on your Anthropic account. Set `LARDER_MODEL` to use another current Claude model.
+
+## Put it online
+
+Your phone and the Claude app need a public https address. Any host that runs a Dockerfile with a persistent disk works, such as Fly.io, Railway or Render, or a home server behind a tunnel.
+
+1. Deploy this folder with its `Dockerfile`.
+2. Mount a persistent disk at `/data`. **Everything you save lives there.** The app runs as uid 1000, so the disk must be writable by it.
+3. Set `APP_PASSWORD`, `ANTHROPIC_API_KEY`, `PUBLIC_URL` and `TRUST_PROXY=1`.
+
+GitHub Pages can't run it: Larder needs a server.
+
+## Connect Claude
+
+1. In Larder, open **Settings → Connect Claude** and copy the private link.
+2. In Claude, open **Settings → Connectors → Add custom connector** and paste it.
+3. Ask: "Plan dinners this week from my Larder, using what expires first, then make the grocery list."
+
+In Claude Code: `claude mcp add --transport http larder <link>`
+
+Claude can also save recipes from photos you send it, update your kitchen and write versions for other pans, with no API key. The link works like a password. Replace it in Settings if it gets out.
+
+## Limits worth knowing
+
+- Social sites change often and block some servers, especially ones in data centers. Private posts can't be read. When a link fails, paste the caption or add screenshots.
+- A recipe that's only spoken needs captions on the video. Larder reads transcripts and on-screen text; it doesn't transcribe audio.
+- Dates marked `~` are estimates for typical storage. The avoid list checks ingredient names, not labels.
+- One shared password per household; there are no separate accounts.
+
+## Development
+
+`npm test` runs the suite against local stand-ins, with no network or key. It needs `ffmpeg`.
+
+- `server/`: `importer.js` runs imports (`fetch.js`, `extract.js` and `social.js` read sources), `ai.js` holds every Claude call, `planner.js` ranks, plans and builds lists, `mcp.js` is the assistant connection, `db.js` is SQLite storage.
+- `shared/`: ingredient and cookware logic used by both server and browser.
+- `public/`: the interface. Plain modules, no build step.
