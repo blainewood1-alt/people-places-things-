@@ -11,7 +11,39 @@ A recipe box for one household. It saves recipes from anywhere, plans meals arou
 - **Cook mode** shows one step at a time, keeps the screen on and runs timers.
 - Scaling, US and metric units, favorites, ratings, tags, an avoid list, printing, sharing, undo, backup and restore, dark mode, and installing to a phone's home screen.
 
-## Run it
+## Run it at home
+
+This keeps Larder on a computer that stays on and gives your phone a secure address for it. You need two free apps, on a Mac, Windows or Linux computer:
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), which runs Larder. In its settings, turn on starting when you sign in.
+- [Tailscale](https://tailscale.com/download), which provides the address. Sign in to it once.
+
+Then open Terminal (PowerShell on Windows) in this folder:
+
+```sh
+docker compose build                # a few minutes the first time
+docker compose run --rm setup       # asks for a password and your Anthropic API key
+docker compose up -d                # starts Larder
+```
+
+Check it at http://localhost:3000 on that computer. **Once the password works**, give it an address:
+
+```sh
+tailscale funnel --bg 3000
+```
+
+On a Mac, if it says `command not found`, use `/Applications/Tailscale.app/Contents/MacOS/Tailscale` in place of `tailscale`. On Windows, open PowerShell as an administrator.
+
+The first time, Tailscale shows a link where you allow this. It then prints an address ending in `.ts.net`. Open that on your phone. Anyone who has the address can reach the sign-in page, so use a strong password. `tailscale funnel --https=443 off` closes it.
+
+- **Keep the computer awake:** turn off automatic sleep in its power settings.
+- **Change the password or key:** run `docker compose run --rm setup` and `docker compose up -d` again.
+- **Update Larder:** replace this folder's files but keep `.env`, then run `docker compose up -d --build`. Your recipes are stored separately and stay.
+- **Back up:** use Settings → Backup now and then, and keep the file somewhere else. `docker compose down -v` deletes your recipes; `docker compose down` doesn't.
+
+yt-dlp, the tool that reads Instagram and other sites, updates itself daily.
+
+## Run it without Docker
 
 Needs Node 22.13 or newer.
 
@@ -21,7 +53,7 @@ cp .env.example .env    # set APP_PASSWORD and ANTHROPIC_API_KEY
 npm start               # http://localhost:3000
 ```
 
-For video reading, also install `ffmpeg` and `yt-dlp` (`pip install "yt-dlp[default]"`, version 2025.11 or newer). Keep yt-dlp updated, because the sites it reads change often.
+For video reading, also install `ffmpeg` and `yt-dlp` (`pip install "yt-dlp[default,curl-cffi]"`, version 2025.11 or newer; Instagram needs the `curl-cffi` part). Keep yt-dlp updated, because the sites it reads change often.
 
 ### What needs an API key
 
@@ -37,7 +69,7 @@ The key is billed by use. The default model is Claude Opus 5.6, which needs 30-d
 
 ## Put it online
 
-Your phone and the Claude app need a public https address. Any host that runs a Dockerfile with a persistent disk works, such as Fly.io, Railway or Render, or a home server behind a tunnel.
+Your phone and the Claude app need a public https address. Any host that runs a Dockerfile with a persistent disk works, such as Fly.io, Railway or Render. For a home computer, see above.
 
 1. Deploy this folder with its `Dockerfile`.
 2. Mount a persistent disk at `/data`. **Everything you save lives there.** The app runs as uid 1000, so the disk must be writable by it.

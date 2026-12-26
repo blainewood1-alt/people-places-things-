@@ -1,0 +1,20 @@
+# Runs Larder on a home computer and starts it again after a restart. See "Run it at home" in README.md.
+services:
+  larder:
+    build: .
+    image: larder
+    init: true
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"] # only this computer; the secure address is what reaches it from outside
+    env_file: [{ path: .env, required: false }]
+    environment: { TRUST_PROXY: "1" }
+    volumes: ["larder-data:/data"]
+  setup: # docker compose run --rm setup
+    image: larder
+    build: .
+    profiles: [setup]
+    user: root # so it can write .env into this folder
+    volumes: [".:/setup"]
+    command: [node, server/setup.js, /setup/.env]
+volumes:
+  larder-data:

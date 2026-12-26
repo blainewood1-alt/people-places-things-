@@ -293,10 +293,10 @@ function sharePage() {
       ${step(1, html`<button class="primary" data-act="copylink" data-k="share">Copy my private address</button>`)}
       ${step(2, html`Open <b>Shortcuts</b>, tap <b>+</b>, and name it <b>Save to Larder</b>. Tap its icon to pick a color and symbol.`)}
       ${step(3, html`Tap the info button and turn on <b>Show in Share Sheet</b>. Set it to receive <b>URLs</b> and <b>Safari web pages</b>.`)}
-      ${step(4, html`Add the action <b>Get Contents of URL</b>. Paste your address into it, then right after it insert the variable <b>Shortcut Input</b>.`)}
+      ${step(4, html`Add the action <b>Get URLs from Input</b>, with <b>Shortcut Input</b> as the input. Then add <b>Get Contents of URL</b>. Paste your address into it, and right after it insert the variable <b>URLs</b>.`)}
       ${step(5, html`Add the action <b>Show Notification</b> and set it to show <b>Contents of URL</b>. This tells you it worked.`)}
       ${step(6, html`In Instagram, tap the paper plane, then <b>Share to…</b>, then <b>Save to Larder</b>. To keep it at the top, scroll down in the share menu, tap <b>Edit Actions</b> and add it to favorites.`)}</ol></section>
-      <section><h2>For posts Instagram hides</h2><p>Make a second shortcut called <b>Save picture to Larder</b> that receives <b>Images</b> and <b>Media</b>. Use the same action and address without the Shortcut Input after it, set Method to <b>POST</b> and Request Body to <b>File</b>, and choose Shortcut Input as the file. Then share a screenshot or screen recording to it from Photos.</p></section>
+      <section><h2>For posts Instagram hides</h2><p>Make a second shortcut called <b>Save picture to Larder</b> that receives <b>Images</b> and <b>Media</b>. Use the same action and address, ending before <b>?url=</b>, set Method to <b>POST</b> and Request Body to <b>File</b>, and choose Shortcut Input as the file. Then share a screenshot or screen recording to it from Photos.</p></section>
       <section><h2>Put Larder on your Home Screen</h2><p>In Safari, tap Share, then <b>Add to Home Screen</b>. It opens like any other app and has its own icon.</p></section>`}
     <p class="sub">The private address can only add recipes. It can't read or change anything. <button class="link" data-act="rotate" data-k="import">Replace it</button> if it gets out.</p>`;
 }
