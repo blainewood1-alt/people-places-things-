@@ -9,15 +9,27 @@ import { execFileSync } from 'node:child_process';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'larder-test-'));
 process.env.DATA_DIR = dir;
 process.env.LARDER_ALLOW_PRIVATE_FETCH = '1';
+process.env.LARDER_TEST_GAP = '0'; process.env.LARDER_TEST_RETRY = '0.001,0.001';
+process.env.YTDLP_PATH = path.join(dir, 'yt-dlp'); // a stand-in, written below
 process.env.APP_PASSWORD = 'correct horse';
 for (const k of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_PROFILE']) delete process.env[k];
 
+const REEL = path.join(dir, 'reel.json'), CALLS = path.join(dir, 'calls'), FAIL = path.join(dir, 'fail');
+fs.writeFileSync(process.env.YTDLP_PATH, `#!/usr/bin/env node
+const fs = require('fs'), a = process.argv.slice(2);
+if (a[0] === '--version') { console.log('2026.12.12'); process.exit(); }
+fs.appendFileSync(${JSON.stringify(CALLS)}, JSON.stringify(a) + '\\n');
+const fails = fs.existsSync(${JSON.stringify(FAIL)}) ? fs.readFileSync(${JSON.stringify(FAIL)}, 'utf8').split('\\n').filter(Boolean) : [];
+if (fails.length) { fs.writeFileSync(${JSON.stringify(FAIL)}, fails.slice(1).join('\\n')); console.error(fails[0]); process.exit(1); }
+if (a.includes('--dump-single-json')) process.stdout.write(fs.readFileSync(${JSON.stringify(REEL)}));
+else fs.copyFileSync(${JSON.stringify(path.join(dir, 'v.mp4'))}, a[a.indexOf('-o') + 1].replace('%(ext)s', 'mp4'));
+`, { mode: 0o755 });
 const { createApp } = await import('../server/app.js');
 const db = await import('../server/db.js');
 const planner = await import('../server/planner.js');
 const { startImport } = await import('../server/importer.js');
 const { isPrivateAddress, safeFetch } = await import('../server/fetch.js');
-const { readPost, framesFrom, platformOf } = await import('../server/social.js');
+const { readPost, framesFrom, platformOf, explain } = await import('../server/social.js');
 const { recipeFromText } = await import('../server/extract.js');
 const { parseIngredient, matches, avoidHits, addDays, formatIngredient, convertTemps } = await import('../shared/ingredients.js');
 const { detectCookware, cookwareKey } = await import('../shared/cookware.js');
@@ -34,7 +46,7 @@ const listen = (h) => new Promise((ok) => { const s = http.createServer(h).liste
 
 before(async () => {
   site = await listen((req, res) => {
-    if (req.url === '/recipe') return res.setHeader('content-type', 'text/html').end(`<html><title>x</title><script type="application/ld+json">${JSON.stringify(LD)}</script></html>`);
+    if (req.url.startsWith('/recipe')) return res.setHeader('content-type', 'text/html').end(`<html><title>x</title><script type="application/ld+json">${JSON.stringify(LD)}</script></html>`);
     if (req.url === '/hop') return res.writeHead(302, { location: '/recipe' }).end();
     if (req.url === '/plain') return res.setHeader('content-type', 'text/html').end('<title>Nice soup</title><p>Just a story about soup.</p>');
     if (req.url === '/blocked') return res.writeHead(403).end();
@@ -156,6 +168,56 @@ test('photo import sends the picture to Claude and keeps its doubts', async () =
   await withAi(null, async () => assert.match((await startImport({ text: 'x' }).done).error, /declined/));
 });
 
+const reel = (info, fails = []) => { fs.writeFileSync(REEL, JSON.stringify({ channel: 'ana', uploader: 'Ana', title: 'Video by ana', formats: [{ url: 'x' }], thumbnail: siteUrl + '/pic.png', duration: 6, ...info })); fs.writeFileSync(FAIL, fails.join('\n')); fs.rmSync(CALLS, { force: true }); };
+const calls = () => fs.readFileSync(CALLS, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+const IG = (n) => `https://www.instagram.com/reel/${n}/?igsh=abc`;
+const FULL = 'Best pasta\nIngredients:\n200g spaghetti\n1 lemon\nMethod:\n1. Boil.\n2. Toss.';
+test('Instagram: caption, or the recipe in the creator\'s own comments', async () => {
+  wipe(); reel({ description: FULL });
+  let r = db.getRecipe((await startImport({ url: IG('a1') }).done).recipe_ids[0]);
+  assert.equal(r.steps.length, 2); assert.equal(r.source.name, 'Ana'); assert.match(r.image, /png$/);
+  reel({ description: 'Recipe in the comments!', comments: [{ author: 'troll', text: FULL.replace('Boil', 'Burn') }, { author: 'ana', text: FULL }] });
+  r = db.getRecipe((await startImport({ url: IG('a2') }).done).recipe_ids[0]);
+  assert.equal(r.steps[0], 'Boil.');
+});
+test('Instagram: reads carousel slides, and video frames without asking twice', async () => {
+  wipe();
+  const answer = (j) => ({ recipes: j.messages[0].content.some((c) => c.type === 'image') ? [aiRecipe()] : [] });
+  await withAi(answer, async () => {
+    reel({ _type: 'playlist', description: 'Swipe!', formats: undefined, entries: [1, 2, 3].map(() => ({ thumbnails: [{ url: siteUrl + '/pic.png' }] })) });
+    assert.equal((await startImport({ url: IG('b1') }).done).status, 'done');
+    assert.equal(aiRequests.at(-1).messages[0].content.filter((c) => c.type === 'image').length, 3);
+    reel({ description: 'So good' });
+    assert.equal((await startImport({ url: IG('b2') }).done).status, 'done');
+    assert.ok(aiRequests.at(-1).messages[0].content.filter((c) => c.type === 'image').length >= 14);
+    assert.equal(calls().length, 2); assert.ok(calls()[1].includes('--load-info-json')); assert.ok(!calls()[1].some((x) => x.includes('instagram.com')));
+  });
+});
+test('Instagram: waits and retries when limited, says so when a post is hidden', async () => {
+  wipe(); const limited = 'ERROR: [Instagram] x: HTTP Error 429: Too Many Requests';
+  reel({ description: FULL }, [limited, limited]);
+  const j = startImport({ url: IG('c1') }); let waited; db.events.on('change', () => { waited ??= db.getImport(j.import.id)?.status === 'waiting' ? db.getImport(j.import.id) : undefined; });
+  assert.equal((await j.done).status, 'done'); assert.match(waited.error, /limiting requests.*keep trying/); assert.equal(calls().length, 3);
+  reel({}, [limited, limited, limited]); assert.match((await startImport({ url: IG('c2') }).done).error, /Try again later/); assert.equal(calls().length, 3, 'one request per try');
+  assert.equal(explain('instagram', "This content isn't available to everyone").retry, false); assert.match(explain('instagram', 'Instagram sent an empty media response').message, /signed in/);
+});
+test('a screen recording or screenshot of a reel works without Instagram', async () => {
+  wipe(); fs.rmSync(CALLS, { force: true }); const v = fs.readFileSync(path.join(dir, 'v.mp4'));
+  const settle = async () => { while (db.listImports().some((i) => i.status === 'working')) await new Promise((r) => setTimeout(r, 20)); };
+  await withAi({ recipes: [aiRecipe()] }, async () => {
+    const r = await fetch(base + '/api/import/video?url=' + encodeURIComponent(IG('d1')), { method: 'POST', headers: { cookie, 'content-type': 'video/mp4' }, body: v });
+    assert.equal(r.status, 202); await settle();
+    const [saved] = db.listRecipes(); assert.equal(saved.source.name, 'Instagram'); assert.match(saved.source.url, /d1/); assert.ok(aiRequests[0].messages[0].content.length > 25);
+    const headers = { authorization: `Bearer ${db.secret('import')}` };
+    assert.equal((await fetch(base + '/api/share', { method: 'POST', headers: { ...headers, 'content-type': 'image/png' }, body: PNG })).status, 202);
+    assert.equal((await fetch(base + '/api/share', { method: 'POST', headers: { ...headers, 'content-type': 'application/octet-stream' }, body: v })).status, 202);
+    await settle(); assert.equal(db.listRecipes().length, 3); assert.ok(!fs.existsSync(CALLS));
+    await new Promise((r) => setTimeout(r, 200)); assert.equal(fs.readdirSync(os.tmpdir()).filter((f) => /^larder-.*\.video$/.test(f)).length, 0, 'uploads are deleted');
+    await fetch(base + '/api/import/video', { method: 'POST', headers: { cookie, 'content-type': 'video/mp4' }, body: '#EXTM3U\nfile:///etc/passwd' }); await settle();
+    assert.match(db.listImports()[0].error, /couldn't be opened/);
+  });
+});
+
 const seed = () => {
   wipe(); const t = db.today();
   const mk = (title, ingredients, extra = {}) => db.addRecipe({ title, ingredients, steps: ['Cook it.'], servings: 2, ...extra });
@@ -253,10 +315,14 @@ test('a connected assistant can read recipes and write plans and lists', async (
   await call('POST', '/api/links/rotate', { which: 'mcp' });
   assert.equal((await fetch(links.mcp, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 401);
 });
-test('phone share token can import and nothing else', async () => {
-  const { shareToken } = (await call('GET', '/api/links')).data, headers = { authorization: `Bearer ${shareToken}`, 'content-type': 'application/json' };
-  assert.equal((await fetch(base + '/api/share', { method: 'POST', headers, body: JSON.stringify({ url: siteUrl + '/recipe' }) })).status, 202);
+test('the phone share address can import and nothing else', async () => {
+  wipe(); const { share } = (await call('GET', '/api/links')).data, token = share.split('/').at(-1), json = { 'content-type': 'application/json' };
+  const get = await fetch(`${share}?url=${siteUrl}/recipe?a=1&utm_source=ig`); // unescaped, as Shortcuts sends it
+  assert.equal(get.status, 202); assert.equal(await get.text(), 'Saving to Larder');
   while (db.listImports().some((i) => i.status === 'working')) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(db.listImports()[0].url, `${siteUrl}/recipe?a=1&utm_source=ig`);
+  assert.equal((await fetch(base + '/api/share/wrong?url=https://example.com')).status, 401);
+  const headers = { ...json, authorization: `Bearer ${token}` };
   assert.equal((await fetch(base + '/api/state', { headers })).status, 401); assert.equal((await fetch(base + '/mcp', { method: 'POST', headers, body: '{}' })).status, 401);
 });
 test('backup restores everything into an empty app', async () => {

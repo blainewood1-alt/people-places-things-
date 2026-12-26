@@ -72,14 +72,14 @@ function render() {
   const a = document.activeElement, focus = main.contains(a) && a.id ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
   const same = lastRoute === location.hash, y = scrollY;
   const kept = same ? [...main.querySelectorAll('input[id],textarea[id]')].filter((x) => !['checkbox', 'file'].includes(x.type) && x.value !== x.defaultValue).map((x) => [x.id, x.value]) : [];
-  main.innerHTML = (S.offline ? html`<p class="banner">You're offline. This is the last version this device saw. You can still tick groceries.</p>` : '') + ({ recipe: recipePage, kitchen: kitchenPage, plan: planPage, groceries: groceryPage, settings: settingsPage }[page] ?? recipesPage)(id);
+  main.innerHTML = (S.offline ? html`<p class="banner">You're offline. This is the last version this device saw. You can still tick groceries.</p>` : '') + ({ recipe: recipePage, kitchen: kitchenPage, plan: planPage, groceries: groceryPage, settings: settingsPage, share: sharePage }[page] ?? recipesPage)(id);
   for (const [k, v] of kept) { const x = document.getElementById(k); if (x) x.value = v; }
   if (focus) { const x = document.getElementById(focus.id); if (x) { x.focus({ preventScroll: true }); try { x.setSelectionRange(focus.s, focus.e); } catch { /* not a text field */ } } }
   scrollTo(0, same ? y : 0);
   if (!same && lastRoute) main.focus({ preventScroll: true });
   lastRoute = location.hash;
   document.title = page === 'recipe' && recipe(id) ? `${recipe(id).title} · Larder` : 'Larder';
-  if (page === 'settings') attempt(loadLinks);
+  if (['settings', 'share'].includes(page)) attempt(loadLinks);
 }
 addEventListener('hashchange', () => { closeDialog(); render(); });
 
@@ -109,7 +109,7 @@ function recipesPage() {
   const jobs = S.imports.filter((i) => i.status !== 'done');
   if (!S.recipes.length && !jobs.length) return html`<section class="empty"><h1>Start with one recipe you love</h1><p>Paste a link from Instagram, TikTok, YouTube, Facebook or any website. Or add a screenshot or a photo of a cookbook page.</p>
     <p><button class="primary" data-act="import">Add a recipe</button></p><p class="sub">Moving from another copy of Larder? <a href="#/settings">Restore a backup</a>.</p></section>`;
-  return html`<h1>Recipes</h1>${jobs.map(jobRow)}
+  return html`<h1>Recipes</h1>${jobs.map(jobRow)}${(isIphone || isAndroid) && !localStorage.getItem('larder-share-tip') ? html`<div class="job"><div><strong>Save straight from Instagram</strong><span class="tip">Add Larder to your phone's share menu.</span></div><span class="row"><a class="button" href="#/share">Set it up</a><button data-act="hidetip">Not now</button></span></div>` : ''}
     <div class="finder"><input id="q" type="search" placeholder="Search by name, ingredient or tag" aria-label="Search recipes" value="${ui.q}" data-input="search">
       <label class="inline">Sort<select data-change="sort">${[['newest', 'Newest'], ['use', 'Uses what I have'], ['quick', 'Quickest'], ['rating', 'Top rated'], ['az', 'A to Z']].map(([v, n]) => html`<option value="${v}" ${ui.sort === v ? html`selected` : ''}>${n}</option>`)}</select></label>
       ${pans.length ? html`<label class="inline">Cook in<select data-change="pan"><option value="">Any pan</option>${pans.map((c) => html`<option value="${c.id}" ${ui.pan === c.id ? html`selected` : ''}>${c.name}</option>`)}</select></label>` : ''}
@@ -127,8 +127,8 @@ function grid() {
   if (by) list = [...list].sort(by);
   return list.length ? html`<div class="cards">${list.map(card)}</div>` : html`<p class="none">No recipes match. <button class="link" data-act="clearfilters">Clear filters</button></p>`;
 }
-const jobRow = (j) => html`<div class="job ${j.status}"><div><strong>${j.status === 'working' ? j.stage || 'Waiting to start' : "Couldn't import"}</strong><span class="sub">${j.url || (j.kind === 'photo' ? 'Photo' : 'Pasted text')}</span>${j.error ? html`<p>${j.error}</p>` : ''}</div>
-  ${j.status === 'working' ? html`<span class="spin" aria-hidden="true"></span>` : html`<span class="row">${j.url ? html`<button data-act="retry" data-id="${j.id}">Try again</button><button data-act="import" data-url="${j.url}">Paste text or photos</button>` : ''}<button data-act="dismiss" data-id="${j.id}">Dismiss</button></span>`}</div>`;
+const jobRow = (j) => html`<div class="job ${j.status}"><div><strong>${j.status === 'failed' ? "Couldn't import" : j.stage || 'Waiting to start'}</strong><span class="sub">${j.url || (j.kind === 'photo' ? 'Photo' : j.kind === 'video' ? 'Video' : 'Pasted text')}</span>${j.error ? html`<p>${j.error}</p>` : ''}</div>
+  ${j.status === 'working' ? html`<span class="spin" aria-hidden="true"></span>` : html`<span class="row">${j.url ? html`<button data-act="retry" data-id="${j.id}">Try again</button><button data-act="import" data-url="${j.url}">Add it another way</button>` : ''}<button data-act="dismiss" data-id="${j.id}">${j.status === 'waiting' ? 'Stop trying' : 'Dismiss'}</button></span>`}</div>`;
 
 // ---------- one recipe ----------
 /** The method for the chosen pans: as written, an adapted version, or advice when there isn't one yet. */
@@ -188,8 +188,8 @@ function editForm(r) {
     ${r?.versions.length ? html`<p class="sub">Changing the ingredients or method removes the versions written for other pans.</p>` : ''}<p class="error" role="alert"></p><div class="row"><button class="primary">Save</button><button type="button" data-act="close">Cancel</button></div></form>`);
 }
 function importDialog(url = '') {
-  openDialog(html`<form data-form="import"><h2>Add a recipe</h2><label>Link<input name="url" inputmode="url" value="${url}" placeholder="Instagram, TikTok, YouTube, Facebook or a website" ${url ? '' : html`autofocus`}></label>
-    <label>Photos or screenshots<input type="file" name="photos" accept="image/*" multiple><small>${S.ai ? 'Cookbook pages, recipe cards or screenshots. Pick several if it runs over more than one page.' : 'Reading photos needs an API key in the server settings. Or send the photo to Claude once it is connected.'}</small></label>
+  openDialog(html`<form data-form="import"><h2>Add a recipe</h2>${/instagram\.com/.test(url) ? html`<p class="check">Quickest way to get this reel: open it in Instagram, tap <b>more</b> to show the whole caption, then take screenshots or record your screen while you scroll through it.</p>` : ''}<label>Link<input name="url" inputmode="url" value="${url}" placeholder="Instagram, TikTok, YouTube, Facebook or a website" ${url ? '' : html`autofocus`}></label>
+    <label>Photos, screenshots or a screen recording<input type="file" name="photos" accept="image/*,video/*" multiple><small>${S.ai ? 'Cookbook pages, screenshots of a post, or a recording of a reel. Pick several photos if it runs over more than one.' : 'Reading photos and videos needs an API key in the server settings. Or send the photo to Claude once it is connected.'}</small></label>
     <label>Or paste the text<textarea name="text" rows="5" placeholder="A caption, message or email">${''}</textarea></label><p class="error" role="alert"></p>
     <div class="row"><button class="primary">Import</button><button type="button" data-act="write">Write it myself</button></div></form>`);
 }
@@ -272,19 +272,42 @@ function settingsPage() {
       <fieldset><legend>Cookware you own</legend><p class="sub">Used for the "Cook in" choices and to plan only what you can make.</p><div class="checks">${COOKWARE.map((c) => html`<label class="checkbox"><input type="checkbox" name="cookware" value="${c.id}" ${s.cookware.includes(c.id) ? html`checked` : ''}>${c.name}</label>`)}</div></fieldset>
       <label>Always in the cupboard<input id="sstap" name="staples" value="${s.staples.join(', ')}"><small>Never added to grocery lists.</small></label><p class="error" role="alert"></p><button class="primary">Save</button></form></section>
     <section><h2>Connect Claude</h2><p>Claude can look through your recipes and kitchen, then write a meal plan or grocery list straight into Larder.</p><div id="links"><p class="sub">Loading…</p></div></section>
+    <section><h2>Save from other apps</h2><p>Add Larder to your phone's share menu, so you can save a post without leaving Instagram.</p><p><a class="button" href="#/share">Set it up</a></p></section>
     <section><h2>Built-in AI</h2><p>${S.ai ? 'On. Larder can read photos and videos, plan meals and adapt recipes to your pans.' : 'Off. To read photos and videos, plan with AI and adapt recipes to your pans, set ANTHROPIC_API_KEY on the server and restart. Everything else works without it.'}</p>${S.video ? '' : html`<p class="sub">yt-dlp isn't installed on the server, so Larder can read captions but not the videos themselves.</p>`}</section>
     <section><h2>Backup</h2><p>Your recipes belong to you. The backup holds everything, photos included.</p><div class="row"><a class="button" href="/api/backup" download>Download backup</a><label class="button">Restore a backup<input type="file" accept="application/json,.json" data-change="restore" class="hide"></label></div></section>
     ${S.locked ? html`<section><button data-act="logout">Sign out</button></section>` : ''}`;
 }
-async function loadLinks() { ui.links ??= await api('GET', '/links'); showLinks(); }
+// ---------- share menu setup ----------
+const isIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(navigator.userAgent), installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let installPrompt;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; if (route().page === 'share') render(); });
+function sharePage() {
+  const os = ui.phone ?? (isAndroid ? 'android' : 'iphone'), l = ui.links;
+  const step = (n, body) => html`<li>${body}</li>`;
+  return html`<h1>Save from Instagram and other apps</h1><p>Set this up once. After that, tap Share on any reel, video or web page and choose Larder.</p>
+    <div class="chips" role="group" aria-label="Your phone">${[['iphone', 'iPhone'], ['android', 'Android']].map(([k, n]) => html`<button data-act="phone" data-k="${k}" aria-pressed="${os === k ? 'true' : 'false'}">${n}</button>`)}</div>
+    ${l && !l.https ? html`<p class="check">Your phone can't reach this copy yet, because it's running on ${location.hostname}. Put Larder online first (see the README), then open this page there.</p>` : ''}
+    ${os === 'android' ? html`<section><h2>Install Larder</h2><ol class="steps">${step(1, installPrompt ? html`<button class="primary" data-act="install">Install Larder</button>` : installed ? 'Done. Larder is installed.' : html`Open this page in Chrome, tap the menu, then <b>Add to Home screen</b> and <b>Install</b>.`)}${step(2, html`In Instagram, tap the paper plane, then <b>Share to…</b>, then the <b>Larder</b> icon. It can take a few minutes to appear after installing.`)}${step(3, 'Screenshots and screen recordings can be shared to Larder from your gallery the same way.')}</ol></section>`
+    : html`<section><h2>Add the shortcut</h2><p class="sub">Apple doesn't let web apps into the share menu, so this uses Apple's own Shortcuts app.</p><ol class="steps">
+      ${step(1, html`<button class="primary" data-act="copylink" data-k="share">Copy my private address</button>`)}
+      ${step(2, html`Open <b>Shortcuts</b>, tap <b>+</b>, and name it <b>Save to Larder</b>. Tap its icon to pick a color and symbol.`)}
+      ${step(3, html`Tap the info button and turn on <b>Show in Share Sheet</b>. Set it to receive <b>URLs</b> and <b>Safari web pages</b>.`)}
+      ${step(4, html`Add the action <b>Get Contents of URL</b>. Paste your address into it, then right after it insert the variable <b>Shortcut Input</b>.`)}
+      ${step(5, html`Add the action <b>Show Notification</b> and set it to show <b>Contents of URL</b>. This tells you it worked.`)}
+      ${step(6, html`In Instagram, tap the paper plane, then <b>Share to…</b>, then <b>Save to Larder</b>. To keep it at the top, scroll down in the share menu, tap <b>Edit Actions</b> and add it to favorites.`)}</ol></section>
+      <section><h2>For posts Instagram hides</h2><p>Make a second shortcut called <b>Save picture to Larder</b> that receives <b>Images</b> and <b>Media</b>. Use the same action and address without the Shortcut Input after it, set Method to <b>POST</b> and Request Body to <b>File</b>, and choose Shortcut Input as the file. Then share a screenshot or screen recording to it from Photos.</p></section>
+      <section><h2>Put Larder on your Home Screen</h2><p>In Safari, tap Share, then <b>Add to Home Screen</b>. It opens like any other app and has its own icon.</p></section>`}
+    <p class="sub">The private address can only add recipes. It can't read or change anything. <button class="link" data-act="rotate" data-k="import">Replace it</button> if it gets out.</p>`;
+}
+async function loadLinks() { if (!ui.links) { ui.links = await api('GET', '/links'); if (route().page === 'share') render(); } showLinks(); }
 function showLinks() {
   const l = ui.links, el = $('#links');
   if (!el) return;
   el.innerHTML = html`${l.https ? html`<ol><li>In Claude, open <b>Settings → Connectors → Add custom connector</b>.</li><li>Paste this private link and save.</li><li>Ask: "Plan dinners this week from my Larder, using what expires first, then make the grocery list."</li></ol>`
     : html`<p class="check">The Claude app needs a public https address, and this copy is running on ${location.hostname}. Put Larder online first (see the README). Claude Code on this computer can use the link now.</p>`}
     <div class="secret"><code>${l.mcp.replace(/[^/]+$/, '••••••••')}</code><button data-act="copylink" data-k="mcp">Copy link</button><button data-act="rotate" data-k="mcp">Replace link</button></div><p class="sub">Anyone with this link can read and change your Larder. Replacing it disconnects whatever was using the old one.</p>
-    <h3>Share from your phone</h3><p><b>Android:</b> install Larder from the browser menu, then share any post to it.</p>
-    <p><b>iPhone:</b> in Shortcuts, make a shortcut that receives URLs from the share sheet and add "Get Contents of URL" with these settings.</p><dl><dt>URL</dt><dd><code>${l.share}</code></dd><dt>Method</dt><dd>POST, with a JSON body where <code>url</code> is the Shortcut Input</dd><dt>Header</dt><dd><code>Authorization</code>: <code>Bearer ••••</code> <button data-act="copylink" data-k="share">Copy value</button> <button data-act="rotate" data-k="import">Replace</button></dd></dl>`;
+`;
 }
 
 // ---------- cook mode ----------
@@ -325,6 +348,9 @@ async function madeDialog(id, plan = '') {
 
 // ---------- actions ----------
 const act = {
+  phone: (d) => { ui.phone = d.k; render(); },
+  install: async () => { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; render(); },
+  hidetip: () => { localStorage.setItem('larder-share-tip', '1'); render(); },
   close: closeDialog,
   import: (d) => importDialog(d.url),
   write: () => editForm(null),
@@ -367,7 +393,7 @@ const act = {
   clearchecked: async () => { const l = S.grocery.filter((g) => g.checked); await flush(); await api('POST', '/grocery/clear', { which: 'checked' }); toast('Cleared', () => api('POST', '/grocery', { items: l })); },
   putaway: async () => { await flush(); const r = await api('POST', '/grocery/put-away'); toast(`Put away ${plural(r.moved, 'item')} with estimated dates`); },
   groccopy: () => share('Groceries', AISLES.concat([...new Set(S.grocery.map((g) => g.aisle))].filter((a) => !AISLES.includes(a))).map((a) => { const l = S.grocery.filter((g) => !g.checked && g.aisle === a); return l.length ? `${a}\n${l.map((g) => `- ${[g.qty !== null && formatAmount(g.qty, g.unit), g.name].filter(Boolean).join(' ')}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n')),
-  copylink: async (d) => { await navigator.clipboard.writeText(d.k === 'mcp' ? ui.links.mcp : `Bearer ${ui.links.shareToken}`); toast('Copied. Keep it private.'); },
+  copylink: async (d) => { await navigator.clipboard.writeText(d.k === 'mcp' ? ui.links.mcp : `${ui.links.share}?url=`); toast('Copied. Keep it private.'); },
   rotate: (d) => openDialog(html`<h2>Replace this link?</h2><p>Whatever uses the current one stops working until you give it the new one.</p><div class="row"><button class="danger" data-act="rotateyes" data-k="${d.k}">Replace</button><button data-act="close">Cancel</button></div>`),
   rotateyes: async (d) => { ui.links = await api('POST', '/links/rotate', { which: d.k }); closeDialog(); showLinks(); toast('Replaced'); },
   logout: async () => { await api('POST', '/logout'); await caches?.delete('larder-data'); login(); },
@@ -383,7 +409,15 @@ const photos = async (f, n) => { const l = all(f, n).filter((x) => x.size); if (
 const parsed = (name) => { const i = parseIngredient(name); return { name: i.item, qty: i.qty, unit: i.unit }; };
 const forms = {
   login: async (f) => { await api('POST', '/login', { password: f.get('password') }); await start(); },
-  import: async (f) => { const images = await photos(f, 'photos'); const r = await api('POST', '/import', { url: f.get('url').trim(), text: f.get('text'), images }); closeDialog(); if (r.duplicate) { location.hash = `#/recipe/${r.duplicate}`; toast('You already saved this one'); } else { ui.watch = r.id; location.hash = '#/'; await load(); } },
+  import: async (f) => {
+    const video = all(f, 'photos').find((x) => x.type.startsWith('video/'));
+    if (video) {
+      if (all(f, 'photos').length > 1) throw new Error('Add one video at a time, or only photos.');
+      let r; try { r = await fetch(`/api/import/video?url=${encodeURIComponent(f.get('url').trim())}`, { method: 'POST', headers: { 'Content-Type': video.type }, body: video }); } catch { throw new Error("The video didn't finish uploading. Check your connection and try again."); }
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "That video couldn't be uploaded.");
+      closeDialog(); location.hash = '#/'; await load(); return;
+    }
+    const images = await photos(f, 'photos'); const r = await api('POST', '/import', { url: f.get('url').trim(), text: f.get('text'), images }); closeDialog(); if (r.duplicate) { location.hash = `#/recipe/${r.duplicate}`; toast('You already saved this one'); } else { ui.watch = r.id; location.hash = '#/'; await load(); } },
   recipe: async (f, el) => {
     const [photo] = await photos(f, 'photo'), id = el.dataset.id, old = recipe(id);
     const text = (k) => f.get(k).trim(), url = text('url');
@@ -434,6 +468,7 @@ async function start() {
     flush();
     if (!S.settings.timezone && !S.offline) await api('PATCH', '/settings', { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
     const p = new URLSearchParams(location.search), shared = p.get('share_url') || p.get('share_text') || p.get('share_title');
+    if (p.get('shared') || p.get('share_failed')) { history.replaceState(null, '', '/'); toast(p.get('shared') ? 'Importing…' : "That didn't reach Larder. Open Larder, sign in and share it again."); }
     if (shared) { history.replaceState(null, '', '/'); const hasLink = /https?:\/\//.test(shared); const r = await api('POST', '/import', hasLink ? { url: shared } : { text: shared }); if (r.duplicate) location.hash = `#/recipe/${r.duplicate}`; toast(r.duplicate ? 'You already saved this one' : 'Importing…'); }
   });
   if (!S && !$('.login')) main.innerHTML = html`<section class="empty"><h1>Can't reach Larder</h1><p>Check your connection, then reload.</p></section>`;

@@ -1,6 +1,10 @@
 import express from 'express';
-import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
+import { createHmac, createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { Transform } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import * as db from './db.js';
 import * as ai from './ai.js';
@@ -20,6 +24,20 @@ const SESSION_DAYS = 90;
 const sign = (exp) => createHmac('sha256', db.secret('session') + password()).update(String(exp)).digest('base64url');
 const cookie = (req) => /(?:^|;\s*)larder=(\d+)\.([\w-]+)/.exec(req.headers.cookie ?? '');
 const signedIn = (req) => { if (!password()) return true; const c = cookie(req); return !!c && +c[1] > Date.now() && sameText(c[2], sign(c[1])); };
+
+/** Saves an uploaded video to a temporary file without holding it in memory. */
+async function receiveVideo(req) {
+  const limit = 400e6, file = path.join(os.tmpdir(), `larder-${randomUUID()}.video`);
+  let size = 0;
+  try {
+    await pipeline(req, new Transform({ transform(c, _, cb) { size += c.length; cb(size > limit ? new UserError('That recording is over 400 MB. Trim it to the part with the recipe.', 413) : null, c); } }), fs.createWriteStream(file));
+    return file;
+  } catch (e) { fs.rmSync(file, { force: true }); throw e; }
+}
+async function importVideo(req, url) {
+  const video = await receiveVideo(req);
+  try { return startImport({ video, url }); } catch (e) { fs.rmSync(video, { force: true }); throw e; }
+}
 
 export function createApp() {
   const app = express();
@@ -55,15 +73,40 @@ export function createApp() {
   });
   app.post('/api/logout', (req, res) => res.clearCookie('larder').json({ ok: true }));
 
-  // ----- phone share shortcut: may only start imports -----
-  app.post('/api/share', (req, res, next) => (sameText(bearer(req), db.secret('import')) ? next() : res.status(401).json({ error: 'Unauthorized' })), express.json({ limit: '40mb' }), (req, res) => {
-    const j = startImport(req.body ?? {});
-    res.status(202).json({ message: j.duplicate ? `Already saved: ${j.duplicate.title}` : 'Importing. It will be in Larder in a minute.' });
-  });
+  // ----- share menu on a phone: may only start imports -----
+  // The secret can sit in the address, so an iPhone shortcut needs one action and no headers.
+  const shareKey = (req, res, next) => (sameText(req.params.token ?? bearer(req), db.secret('import')) ? next() : res.status(401).type('txt').send('This Larder shortcut is out of date. Set it up again from Settings.'));
+  const share = async (req, res) => {
+    let j;
+    if (req.method === 'GET') {
+      // The shared link is pasted on unescaped, so take everything after "url=" as it came.
+      const raw = req.originalUrl.split(/[?&]url=/).slice(1).join('&url=');
+      let url = raw; try { url = /^https?%3a/i.test(raw) ? decodeURIComponent(raw) : raw; } catch { /* use it as it came */ }
+      j = startImport({ url });
+    } else if (req.is('application/json')) j = startImport({ url: req.body?.url, text: req.body?.text, images: req.body?.images });
+    else { // a screenshot or recording, sent as the file itself
+      const file = await receiveVideo(req);
+      const head = Buffer.alloc(16), fd = fs.openSync(file); fs.readSync(fd, head, 0, 16, 0); fs.closeSync(fd);
+      const picture = db.imageType(head) && fs.statSync(file).size < 30e6;
+      try { j = startImport(picture ? { images: [fs.readFileSync(file).toString('base64')] } : { video: file }); } catch (e) { fs.rmSync(file, { force: true }); throw e; }
+      if (picture) fs.rmSync(file, { force: true });
+    }
+    res.status(202).set('Cache-Control', 'no-store').type('txt').send(j.duplicate ? `Already in Larder: ${j.duplicate.title}` : 'Saving to Larder');
+  };
+  for (const p of ['/api/share', '/api/share/:token']) {
+    app.post(p, shareKey, express.json({ limit: '40mb' }), share);
+    if (p.endsWith('token')) app.get(p, shareKey, share);
+  }
+  // Android's share menu posts here. The service worker normally handles it; this is for when it isn't running yet.
+  app.post('/share', (req, res) => res.redirect(303, '/?share_failed=1'));
 
   // ----- everything else needs a session -----
   const api = express.Router();
   api.use((req, res, next) => (signedIn(req) ? next() : res.status(401).json({ error: 'Please sign in.' })));
+  api.post('/import/video', async (req, res) => {
+    if (!req.is('video/*')) throw new UserError('Add an MP4 or MOV video.', 415);
+    res.status(202).json({ id: (await importVideo(req, req.query.url)).import.id });
+  });
   // Requiring JSON means another site can't submit a form here with your cookie.
   api.use((req, res, next) => (['POST', 'PUT', 'PATCH'].includes(req.method) && !req.is('application/json') ? res.status(415).json({ error: 'Send JSON.' }) : next()));
   api.use('/backup', express.json({ limit: '500mb' }));
@@ -83,7 +126,7 @@ export function createApp() {
     res.on('close', () => { clearInterval(ping); db.events.off('change', send); });
   });
 
-  api.post('/import', (req, res) => { const j = startImport(req.body ?? {}); res.status(202).json(j.duplicate ? { duplicate: j.duplicate.id } : { id: j.import.id }); });
+  api.post('/import', (req, res) => { const { url, text, images } = req.body ?? {}; const j = startImport({ url, text, images }); res.status(202).json(j.duplicate ? { duplicate: j.duplicate.id } : { id: j.import.id }); });
   api.delete('/import/:id', (req, res) => { db.deleteImport(req.params.id); res.json({ ok: true }); });
 
   const body = (b) => ({ ...b, ...(typeof b.ingredients === 'string' ? { ingredients: parseIngredientBlock(b.ingredients) } : {}), ...(b.imageData ? { image: db.saveImage(Buffer.from(String(b.imageData).replace(/^data:[^,]*,/, ''), 'base64')) } : {}) });
@@ -130,7 +173,7 @@ export function createApp() {
   api.delete('/grocery/:id', (req, res) => { db.deleteGrocery(req.params.id); res.json({ ok: true }); });
 
   api.patch('/settings', (req, res) => res.json(db.setSettings(req.body)));
-  const links = (req) => { const base = (process.env.PUBLIC_URL || `${req.protocol}://${req.headers.host}`).replace(/\/+$/, ''); return { mcp: `${base}/mcp/${db.secret('mcp')}`, share: `${base}/api/share`, shareToken: db.secret('import'), https: base.startsWith('https:') }; };
+  const links = (req) => { const base = (process.env.PUBLIC_URL || `${req.protocol}://${req.headers.host}`).replace(/\/+$/, ''); return { mcp: `${base}/mcp/${db.secret('mcp')}`, share: `${base}/api/share/${db.secret('import')}`, https: base.startsWith('https:') }; };
   api.get('/links', (req, res) => res.set('Cache-Control', 'no-store').json(links(req)));
   api.post('/links/rotate', (req, res) => { if (!['mcp', 'import'].includes(req.body.which)) throw new UserError('Unknown link.'); db.secret(req.body.which, true); res.json(links(req)); });
   api.get('/backup', (req, res) => res.set({ 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="larder-${db.today()}.json"` }).json(db.exportAll()));
@@ -145,7 +188,7 @@ export function createApp() {
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     const status = err.status ?? 500;
-    if (status >= 500 && !(err instanceof UserError)) console.error(`${req.method} ${req.path.replace(/^\/mcp\/.*/, '/mcp')}:`, err);
+    if (status >= 500 && !(err instanceof UserError)) console.error(`${req.method} ${req.path.replace(/^\/(mcp|api\/share)\/.*/, '/$1')}:`, err);
     const message = err instanceof UserError ? err.message : err.type === 'entity.too.large' ? 'That file is too large.' : status < 500 ? 'That request was not valid.' : 'Something went wrong. Try again.';
     res.status(status).json({ error: message });
   });

@@ -45,6 +45,10 @@ Your phone and the Claude app need a public https address. Any host that runs a 
 
 GitHub Pages can't run it: Larder needs a server.
 
+## Save from Instagram and other apps
+
+Open **Settings → Save from other apps** on your phone. Android shows the Larder icon in the share menu once it's installed. iPhone uses a "Save to Larder" shortcut, because Apple doesn't let web apps into the share menu.
+
 ## Connect Claude
 
 1. In Larder, open **Settings → Connect Claude** and copy the private link.
@@ -57,7 +61,8 @@ Claude can also save recipes from photos you send it, update your kitchen and wr
 
 ## Limits worth knowing
 
-- Social sites change often and block some servers, especially ones in data centers. YouTube in particular may refuse cloud servers with a "not a bot" check, so a home server is more reliable for it. Private posts can't be read. When a link fails, paste the caption or add screenshots.
+- Instagram limits how often a server can look at posts without signing in, and hides some posts entirely. Larder spaces out its requests and retries for about an hour. If a post stays closed, share a screenshot or a screen recording of it: that works for anything you can see. Larder never asks for your Instagram login, because using one this way can get an account flagged.
+- YouTube may refuse cloud servers with a "not a bot" check. A home server is more reliable for both.
 - A recipe that's only spoken needs captions on the video. Larder reads transcripts and on-screen text; it doesn't transcribe audio.
 - Dates marked `~` are estimates for typical storage. The avoid list checks ingredient names, not labels.
 - One shared password per household; there are no separate accounts.
