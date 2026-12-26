@@ -79,7 +79,13 @@ export function recipeFromJsonLd(html, url) {
 
 /** Reads a caption or pasted text that labels its ingredients. Returns null when it isn't clearly a recipe. */
 export function recipeFromText(text, fallbackTitle = '') {
-  const lines = decode(text).replace(/\r/g, '').split('\n').map((l) => l.trim());
+  text = decode(text).replace(/\r/g, '').replace(/[\u200b-\u200d\u2060-\u2064\ufe0f]/g, '');
+  // TikTok flattens captions onto one line, so put the breaks back around headings, bullets and numbers.
+  if (text.split('\n').some((l) => l.length > 250)) {
+    text = text.replace(/\b((?:ingredients?|method|instructions?|directions?|steps)\s*(?:\([^)]{1,30}\))?\s*:|INGREDIENTS?|METHOD|INSTRUCTIONS?|DIRECTIONS?|STEPS)(?=\W)/gi, (m, h) => (h.endsWith(':') || h === h.toUpperCase() ? `\n${h}\n` : m))
+      .replace(/\s+[-–*•▪●▢◦]\s+(?=\S)|\s*[•▪●▢]\s*/g, '\n- ').replace(/\s+(\d{1,2}[.)])\s+(?=\p{Lu})/gu, '\n$1 ').replace(/\s+(#\w+)/g, '\n$1');
+  }
+  const lines = text.split('\n').map((l) => l.trim());
   const isHead = (l, re) => l.length < 50 && re.test(l.replace(/[^\p{L}\s:]/gu, '').trim());
   const ING = /^(the\s+)?(ingredients?|what you('| )?ll need|what you need|you will need)\b/i;
   const STEP = /^(the\s+)?(instructions?|directions?|method|steps|preparation|how to make( it)?)\b/i;

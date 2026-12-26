@@ -57,7 +57,7 @@ Claude can also save recipes from photos you send it, update your kitchen and wr
 
 ## Limits worth knowing
 
-- Social sites change often and block some servers, especially ones in data centers. Private posts can't be read. When a link fails, paste the caption or add screenshots.
+- Social sites change often and block some servers, especially ones in data centers. YouTube in particular may refuse cloud servers with a "not a bot" check, so a home server is more reliable for it. Private posts can't be read. When a link fails, paste the caption or add screenshots.
 - A recipe that's only spoken needs captions on the video. Larder reads transcripts and on-screen text; it doesn't transcribe audio.
 - Dates marked `~` are estimates for typical storage. The avoid list checks ingredient names, not labels.
 - One shared password per household; there are no separate accounts.

@@ -130,6 +130,11 @@ test('captions from each platform', () => {
   check(readPost('facebook', `<meta property="og:description" content='${cap}'>`, 'https://www.facebook.com/reel/1'));
   assert.equal(platformOf('https://vm.tiktok.com/abc'), 'tiktok'); assert.equal(platformOf('https://fb.watch/x'), 'facebook'); assert.equal(platformOf('https://nottiktok.com/x'), null);
 });
+test('a caption flattened onto one line', () => {
+  const r = recipeFromText('So good! \u2063 INGREDIENTS \u2063 ▪️270g cherry tomatoes\u2063 ▪️6 cloves of garlic\u2063 ▪️2 tbsp olive oil \u2063 ▪️300g cottage cheese \u2063 METHOD \u2063 ▪️Preheat oven to 200c\u2063 ▪️Roast the first 3 ingredients for 25-30 minutes and then blend with the cottage cheese until it is completely smooth\u2063 #pasta #tomatoes');
+  assert.deepEqual(r.ingredients.map((i) => i.item), ['cherry tomatoes', 'garlic', 'olive oil', 'cottage cheese']);
+  assert.equal(r.steps.length, 2); assert.equal(r.title, 'So good!'); assert.deepEqual(r.tags, ['pasta', 'tomatoes']);
+});
 test('video stills', async () => {
   const f = path.join(dir, 'v.mp4');
   execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=duration=6:size=720x1280:rate=10', f]);

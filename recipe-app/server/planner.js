@@ -62,7 +62,7 @@ function planWithoutAi({ slots, servings, mode, settings, recipes }) {
     consume(pick.r, stock, servings / (pick.r.servings || servings));
     for (const p of stock) { const o = pantry.find((x) => x.id === p.id); o.qty = p.qty; o.gone = p.gone; }
     meals.push({ ...slot, recipe_id: pick.r.id, reason: soon.length ? `Uses ${soon.slice(0, 3).map((u) => `${u.name} (${u.days === 0 ? 'last day' : u.days + (u.days === 1 ? ' day left' : ' days left')})`).join(', ')}.`
-      : pick.m.uses.length ? `You have ${pick.m.have.length} of ${pick.m.total} ingredients.` : 'Adds variety.' });
+      : pick.m.uses.length ? 'Uses food you already have.' : 'Adds variety.' });
   }
   return { meals, note: '' };
 }
