@@ -123,6 +123,7 @@ export function createApp() {
     res.write('retry: 3000\n\n');
     const send = (w) => res.write(`data: ${w}\n\n`), ping = setInterval(() => res.write(': ping\n\n'), 25000);
     db.events.on('change', send);
+    send('ready'); // catches anything that changed before this page was listening, or while a phone slept
     res.on('close', () => { clearInterval(ping); db.events.off('change', send); });
   });
 
