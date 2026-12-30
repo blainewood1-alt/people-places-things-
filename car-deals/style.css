@@ -95,7 +95,7 @@ th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:
 thead th{font-weight:600;overflow-wrap:anywhere}
 tbody th{font-weight:500}
 #compare .best{background:var(--win)}
-#compare tr:last-child>*{font-weight:700}
+#compare .sum>*{font-weight:700}
 .notes ul{padding:0;margin:0 0 24px;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 40px}
 .notes b{display:block}
 

@@ -51,6 +51,7 @@ function drawInputs() {
       <div class="hint">Early payoff favors cash back</div></div>`
     + Object.entries(BUYER_FIELDS).map(([k, f]) => fieldHtml('b', k, f, b[k])).join('')
     + `<div>${checkHtml('b-rebateTaxed', 'rebateTaxed', 'My state taxes the cash back', b.rebateTaxed)}
+      ${checkHtml('b-feesTaxed', 'feesTaxed', 'My state taxes dealer fees', b.feesTaxed)}
       ${checkHtml('b-tradeLowersTax', 'tradeLowersTax', 'A trade-in lowers my sales tax', b.tradeLowersTax)}</div>`;
   $('add').disabled = state.deals.length >= LIMITS.deals;
   update();
@@ -129,8 +130,14 @@ function compareHtml({ ranked, best }, buyer) {
   const loan = (f) => (r) => (r.financed > 0 ? f(r) : '–');
   const rows = [
     ['Negotiated price', (r) => usd(r.deal.price)],
-    ['Cash back', (r) => usd(r.deal.rebate)],
+    ['Cash back', (r) => usd(-r.deal.rebate)],
+    ['Required add-ons', (r) => usd(r.deal.addOns)],
+    ['Dealer fees', () => usd(buyer.dealerFees)],
+    ['Title and registration', () => usd(buyer.registration)],
+    ['Loan fees', (r) => usd(r.loanFee)],
     ['Sales tax', (r) => usd(r.tax)],
+    ['Out-the-door price', (r) => usd(r.outTheDoor), true],
+    ['Trade-in, less what you owe', (r) => usd(-r.tradeEquity)],
     ['Due at signing', (r) => usd(r.upfront)],
     ['Amount financed', loan((r) => usd(r.financed))],
     ['Rate and length', loan((r) => `${pct(r.deal.apr)}, ${r.deal.term} mo`)],
@@ -138,11 +145,11 @@ function compareHtml({ ranked, best }, buyer) {
     [`Interest over ${span(buyer.keepMonths)}`, (r) => usd(r.interest)],
     [`Still owed after ${span(buyer.keepMonths)}`, (r) => usd(r.payoff)],
     ['Total dollars paid', (r) => usd(r.totalPaid)],
-    ['True cost today', (r) => usd(r.cost)],
+    ['True cost today', (r) => usd(r.cost), true],
   ];
   const cls = (r) => (r === best ? ' class="best"' : '');
   return `<table><thead><tr><th scope="col">Deal</th>${ranked.map((r) => `<th scope="col"${cls(r)}>${esc(r.deal.name)}</th>`).join('')}</tr></thead><tbody>${
-    rows.map(([label, f]) => `<tr><th scope="row">${label}</th>${ranked.map((r) => `<td${cls(r)}>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    rows.map(([label, f, sum]) => `<tr${sum ? ' class="sum"' : ''}><th scope="row">${label}</th>${ranked.map((r) => `<td${cls(r)}>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
 function update() {

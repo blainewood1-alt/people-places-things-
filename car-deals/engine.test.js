@@ -5,7 +5,7 @@ import { parseField, parseDeal, parseBuyer, restoreState, sampleState, blankDeal
 
 const buyer = (o) => ({
   down: 0, cashAvailable: null, maxPayment: null, savingsRate: 0, taxRate: 0, dealerFees: 0, registration: 0,
-  tradeValue: 0, tradeOwed: 0, keepMonths: 60, tradeLowersTax: true, rebateTaxed: true, ...o,
+  tradeValue: 0, tradeOwed: 0, keepMonths: 60, tradeLowersTax: true, rebateTaxed: true, feesTaxed: true, taxCap: null, ...o,
 });
 const deal = (o) => ({ name: 'd', method: 'loan', price: 30000, rebate: 0, apr: 0, term: 60, addOns: 0, loanFee: 0, approved: true, ...o });
 const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} is not within ${tol} of ${b}`);
@@ -29,9 +29,19 @@ test('schedules end at exactly zero and repay exactly the principal', () => {
 test('sales tax follows the rebate and trade-in rules', () => {
   const d = deal({ rebate: 2000 });
   const b = { taxRate: 10, tradeValue: 5000, tradeOwed: 6000, dealerFees: 500, registration: 100 };
-  assert.deepEqual(priceBreakdown(d, buyer(b)), { tax: 2550, tradeEquity: -1000, due: 32150 });
+  assert.deepEqual(priceBreakdown(d, buyer(b)), { tax: 2550, loanFee: 0, tradeEquity: -1000, outTheDoor: 31150, due: 32150 });
   assert.equal(priceBreakdown(d, buyer({ ...b, rebateTaxed: false })).tax, 2350);
   assert.equal(priceBreakdown(d, buyer({ ...b, tradeLowersTax: false })).tax, 3050);
+});
+
+test('fees reach the out-the-door price, and the tax cap and fee switch apply', () => {
+  const d = deal({ addOns: 1000, loanFee: 200 });
+  const b = { taxRate: 10, dealerFees: 500, registration: 100 };
+  assert.equal(priceBreakdown(d, buyer(b)).outTheDoor, 34950); // 30000+1000+500+100+200+3150
+  assert.equal(priceBreakdown(d, buyer({ ...b, feesTaxed: false })).tax, 3100);
+  assert.equal(priceBreakdown(d, buyer({ ...b, taxCap: 500 })).tax, 500);
+  assert.equal(priceBreakdown(d, buyer({ ...b, taxCap: 0 })).tax, 0);
+  assert.equal(priceBreakdown({ ...d, method: 'cash' }, buyer(b)).loanFee, 0);
 });
 
 test('a loan at the savings rate costs the same as cash, whenever it is paid off', () => {

@@ -35,18 +35,20 @@ export function amortize(principal, apr, term) {
 /** What is owed at signing before any down payment, including sales tax. */
 export function priceBreakdown(deal, buyer) {
   const taxable = Math.max(0,
-    deal.price + deal.addOns + buyer.dealerFees
+    deal.price + deal.addOns + (buyer.feesTaxed ? buyer.dealerFees : 0)
     - (buyer.tradeLowersTax ? buyer.tradeValue : 0)
     - (buyer.rebateTaxed ? 0 : deal.rebate));
-  const tax = cents((taxable * buyer.taxRate) / 100);
+  const tax = Math.min(cents((taxable * buyer.taxRate) / 100), buyer.taxCap ?? Infinity);
   const tradeEquity = buyer.tradeValue - buyer.tradeOwed;
-  const due = cents(deal.price + deal.addOns + buyer.dealerFees + buyer.registration
-    + deal.loanFee * (deal.method === 'loan') + tax - deal.rebate - tradeEquity);
-  return { tax, tradeEquity, due };
+  const loanFee = deal.method === 'loan' ? deal.loanFee : 0;
+  // "Out the door": everything the purchase costs, before the trade-in and down payment.
+  const outTheDoor = cents(deal.price - deal.rebate + deal.addOns + buyer.dealerFees + buyer.registration + loanFee + tax);
+  return { tax, loanFee, tradeEquity, outTheDoor, due: cents(outTheDoor - tradeEquity) };
 }
 
 export function evaluateDeal(deal, buyer) {
-  const { tax, tradeEquity, due } = priceBreakdown(deal, buyer);
+  const breakdown = priceBreakdown(deal, buyer);
+  const { due } = breakdown;
   const isLoan = deal.method === 'loan';
   // A negative amount due means trade equity exceeds the price: the buyer is handed the difference.
   const upfront = isLoan && due > 0 ? Math.min(buyer.down, due) : due;
@@ -77,7 +79,7 @@ export function evaluateDeal(deal, buyer) {
     problems.push({ kind: 'payment', over: cents(payment - buyer.maxPayment) });
   }
   return {
-    deal, tax, tradeEquity, due, upfront, financed, payment, schedule, problems, costAt, balanceAt,
+    deal, ...breakdown, upfront, financed, payment, schedule, problems, costAt, balanceAt,
     cost: costAt(h),
     interest: cents(at(interest, h)),
     payoff: balanceAt(h),

@@ -10,7 +10,8 @@ export const BUYER_FIELDS = {
   maxPayment: money('Most you can pay a month', { blank: null, hint: 'Blank for no limit' }),
   savingsRate: { label: 'What your savings earn', unit: '%', max: 20, hint: 'Yearly, after tax' },
   taxRate: { label: 'Sales tax', unit: '%', max: 20 },
-  dealerFees: money('Dealer fees', { hint: 'Doc fee and others that are taxed' }),
+  taxCap: money('Most tax your state charges', { blank: null, hint: 'Blank if there’s no cap' }),
+  dealerFees: money('Dealer fees', { hint: 'Doc fee and similar' }),
   registration: money('Title and registration', { hint: 'Not taxed' }),
   tradeValue: money('Trade-in value'),
   tradeOwed: money('Still owed on trade-in'),
@@ -64,7 +65,7 @@ export function parseBuyer(buyer) {
   if (!errors.down && !errors.cashAvailable && values.cashAvailable !== null && values.down > values.cashAvailable) {
     errors.down = 'More than the cash you can put in';
   }
-  return { errors, value: { ...values, keepMonths: buyer.keepMonths, tradeLowersTax: buyer.tradeLowersTax, rebateTaxed: buyer.rebateTaxed } };
+  return { errors, value: { ...values, keepMonths: buyer.keepMonths, tradeLowersTax: buyer.tradeLowersTax, rebateTaxed: buyer.rebateTaxed, feesTaxed: buyer.feesTaxed } };
 }
 
 const deal = (id, name, o) => ({
@@ -74,8 +75,8 @@ const deal = (id, name, o) => ({
 export const sampleState = () => ({
   version: 1,
   buyer: {
-    down: '5,000', cashAvailable: '12,000', maxPayment: '700', savingsRate: '3.5', taxRate: '7', dealerFees: '699',
-    registration: '350', tradeValue: '', tradeOwed: '', keepMonths: 60, tradeLowersTax: true, rebateTaxed: true,
+    down: '5,000', cashAvailable: '12,000', maxPayment: '700', savingsRate: '3.5', taxRate: '7', taxCap: '', dealerFees: '699',
+    registration: '350', tradeValue: '', tradeOwed: '', keepMonths: 60, tradeLowersTax: true, rebateTaxed: true, feesTaxed: true,
   },
   deals: [
     deal(1, 'Zero APR for 60 months', { apr: '0', approved: false }),
@@ -100,6 +101,7 @@ export function restoreState(raw) {
     keepMonths: KEEP_OPTIONS.includes(raw.buyer.keepMonths) ? raw.buyer.keepMonths : 60,
     tradeLowersTax: raw.buyer.tradeLowersTax !== false,
     rebateTaxed: raw.buyer.rebateTaxed !== false,
+    feesTaxed: raw.buyer.feesTaxed !== false,
   };
   for (const key of Object.keys(BUYER_FIELDS)) buyer[key] = text(raw.buyer[key]);
   // Ids and colour slots are reissued so damaged data cannot produce duplicates.
