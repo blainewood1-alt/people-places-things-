@@ -77,31 +77,74 @@ export function recipeFromJsonLd(html, url) {
   };
 }
 
-/** Reads a caption or pasted text that labels its ingredients. Returns null when it isn't clearly a recipe. */
+// Headings as creators write them. The second half of each must be the whole line, so "You need to try this" isn't one.
+const ING = /^(the\s+)?(ingredients?|what you ?(ll|will)? need)\b|^(you ?(ll|will)? need|(shopping|grocery) list|what ?s in it|what goes in)\s*:?$/i;
+const STEP = /^(the\s+)?(instructions?|directions?|method|steps|preparation|how to make( it)?)\b|^(what (to|you) do|how to( (cook|prep|do it|prepare))?( it)?|here ?s how( to make it)?|to (make|cook|prepare)( it)?|(the )?process|let ?s (cook|make it)|recipe steps)\s*:?$/i;
+const END = /^(notes?|tips?|nutrition|macros?|follow|save this)\b/i;
+const NUMBERED = /^(?:step\s*)?\d{1,2}\s*(?:[.):-]\s+|[.)](?=\p{L}))(?=\S)|^step\s*\d{1,2}\b/iu;
+const BULLET = /^[•▪●▢◦*✅✔☑🔸🔹▫–-]+\s*/u;
+
+/** Finds an ingredient list nobody labelled: three or more short lines together that start with amounts. */
+function unlabelled(lines) {
+  let start = -1, last = -1, found = [];
+  const enough = () => found.length >= 3 && found.filter((x) => x.unit).length >= 2;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].replace(BULLET, '');
+    if (!l) continue;
+    const x = l.length < 100 && !NUMBERED.test(l) && /^[\d½¼¾⅓⅔⅛]/.test(l) ? parseIngredient(l) : null;
+    if (x?.item) { if (start < 0) start = i; last = i; found.push(x); continue; }
+    if (start >= 0 && ((/:$/.test(l) && l.length < 40) || (l.length < 40 && i === last + 1 && !NUMBERED.test(l)))) continue; // "For the sauce:", "Salt to taste"
+    if (enough()) break;
+    start = last = -1; found = [];
+  }
+  return enough() ? start - 1 : null;
+}
+
+/** Reads a caption or pasted text that lists its ingredients. Returns null when it isn't clearly a recipe. */
 export function recipeFromText(text, fallbackTitle = '') {
-  text = decode(text).replace(/\r/g, '').replace(/[\u200b-\u200d\u2060-\u2064\ufe0f]/g, '');
+  text = decode(text).replace(/\r/g, '').replace(/[\u200b-\u200d\u2060-\u2064\ufe0f]/g, '')
+    .replace(/🔟\s*/gu, '\n10. ').replace(/(\d)\u20e3\s*/g, '\n$1. '); // emoji numbers
   // TikTok flattens captions onto one line, so put the breaks back around headings, bullets and numbers.
   if (text.split('\n').some((l) => l.length > 250)) {
-    text = text.replace(/\b((?:ingredients?|method|instructions?|directions?|steps)\s*(?:\([^)]{1,30}\))?\s*:|INGREDIENTS?|METHOD|INSTRUCTIONS?|DIRECTIONS?|STEPS)(?=\W)/gi, (m, h) => (h.endsWith(':') || h === h.toUpperCase() ? `\n${h}\n` : m))
+    text = text.replace(/\b((?:ingredients?|method|instructions?|directions?|steps)\s*(?:\([^)]{1,30}\))?\s*:|(?:you['’]?ll need|what to do)\s*:|INGREDIENTS?|METHOD|INSTRUCTIONS?|DIRECTIONS?|STEPS)(?=\W)/gi, (m, h) => (h.endsWith(':') || h === h.toUpperCase() ? `\n${h}\n` : m))
       .replace(/\s+[-–*•▪●▢◦]\s+(?=\S)|\s*[•▪●▢]\s*/g, '\n- ').replace(/\s+(\d{1,2}[.)])\s+(?=\p{Lu})/gu, '\n$1 ').replace(/\s+(#\w+)/g, '\n$1');
   }
   const lines = text.split('\n').map((l) => l.trim());
   const isHead = (l, re) => l.length < 50 && re.test(l.replace(/[^\p{L}\s:]/gu, '').trim());
-  const ING = /^(the\s+)?(ingredients?|what you('| )?ll need|what you need|you will need)\b/i;
-  const STEP = /^(the\s+)?(instructions?|directions?|method|steps|preparation|how to make( it)?)\b/i;
-  const END = /^(notes?|tips?|nutrition|macros?|follow|save this)\b/i;
-  const a = lines.findIndex((l) => isHead(l, ING));
-  const b = lines.findIndex((l, i) => i > a && isHead(l, STEP));
-  if (a < 0) return null;
+  let a = lines.findIndex((l) => isHead(l, ING));
+  if (a < 0) a = unlabelled(lines);
+  if (a === null) return null;
   const until = (from) => { const e = lines.findIndex((l, i) => i > from && (isHead(l, END) || /^#\w+/.test(l))); return e < 0 ? lines.length : e; };
-  const ingredients = parseIngredientBlock(lines.slice(a + 1, b > a ? b : until(a)).join('\n')).filter((i) => i.item.length < 120);
+  let b = lines.findIndex((l, i) => i > a && isHead(l, STEP));
+  if (b < 0) { // no heading for the method, so look for numbered steps under the ingredients
+    const n = lines.findIndex((l, i) => i > a + 2 && NUMBERED.test(l));
+    if (n > 0 && lines.slice(a + 1, n).filter((l) => NUMBERED.test(l)).length === 0) b = n - 1;
+  }
+  const listEnd = b > a ? (NUMBERED.test(lines[b + 1] ?? '') && !isHead(lines[b], STEP) ? b + 1 : b) : until(a);
+  const ingredients = parseIngredientBlock(lines.slice(a + 1, listEnd).map((l) => l.replace(BULLET, '')).join('\n')).filter((i) => i.item.length < 120);
   if (ingredients.length < 2) return null;
-  const steps = b > a ? lines.slice(b + 1, until(b)).filter(Boolean).map((l) => l.replace(/^(step\s*)?\d+\s*[.):-]\s*/i, '').replace(/^[•*-]\s*/, '')) : [];
+  const steps = b > a ? method(lines.slice(b + 1, until(b))) : [];
   const servings = /\b(?:serves|servings?:?|makes)\s*:?\s*(\d+)/i.exec(text)?.[1] ?? null;
-  const first = lines.slice(0, a).find((l) => l && !/^#/.test(l)) ?? fallbackTitle;
+  const first = lines.slice(0, a < 0 ? 0 : a + (isHead(lines[a], ING) ? 0 : 1)).find((l) => l && !/^#/.test(l)) ?? fallbackTitle;
   return {
-    title: (first || fallbackTitle || 'Untitled recipe').replace(/#\w+/g, '').trim().slice(0, 120) || 'Untitled recipe',
-    servings: servings ? +servings : null, ingredients, steps,
+    title: titleFrom(first || fallbackTitle), servings: servings ? +servings : null, ingredients, steps,
     tags: [...text.matchAll(/#(\w{3,24})/g)].map((m) => m[1].toLowerCase()).slice(0, 5),
   };
+}
+function method(lines) {
+  const clean = (l) => l.replace(NUMBERED, '').replace(/^\s*[:.)-]\s*/, '').replace(BULLET, '').trim();
+  if (!lines.some((l) => NUMBERED.test(l))) return lines.filter(Boolean).map(clean).filter(Boolean);
+  // Numbered: other lines belong to the step above, and a sign-off after the last step is left out.
+  const lastNumber = lines.findLastIndex((l) => NUMBERED.test(l)), gap = lines.findIndex((l, i) => i > lastNumber && !l), out = [];
+  for (const l of lines.slice(0, gap < 0 ? undefined : gap)) {
+    if (!l) continue;
+    if (NUMBERED.test(l) || !out.length) out.push(clean(l)); else out[out.length - 1] = `${out.at(-1)} ${clean(l)}`.trim();
+  }
+  return out.filter(Boolean);
+}
+/** The dish name is often the part of the first line after an emoji: "Here's an easy dinner 🍅Tomato Soup". */
+function titleFrom(line) {
+  const parts = line.replace(/#\w+/g, '').split(/[\p{Extended_Pictographic}\u{1f1e6}-\u{1f1ff}\u{1f3fb}-\u{1f3ff}]+/u).map((p) => p.trim()).filter((p) => /\p{L}{3}/u.test(p));
+  const chatty = /^(here|this|these|the best|my|our|save|comment|follow|pov|you|if|when|i|we|let|get|try|part|day)\b/i;
+  return ((parts.length > 1 && chatty.test(parts[0]) && parts.slice(1).find((p) => p.length > 5 && !chatty.test(p))) || parts.join(' ') || 'Untitled recipe').slice(0, 120);
 }

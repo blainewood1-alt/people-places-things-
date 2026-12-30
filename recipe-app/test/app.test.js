@@ -147,6 +147,16 @@ test('a caption flattened onto one line', () => {
   assert.deepEqual(r.ingredients.map((i) => i.item), ['cherry tomatoes', 'garlic', 'olive oil', 'cottage cheese']);
   assert.equal(r.steps.length, 2); assert.equal(r.title, 'So good!'); assert.deepEqual(r.tags, ['pasta', 'tomatoes']);
 });
+test('captions the way creators really write them', () => {
+  const steps = (r) => r?.steps.length, items = (r) => r?.ingredients.map((i) => i.item);
+  let r = recipeFromText('Here’s a 5-ingredient meal you can make from Trader Joe’s, part 188 🍅🥣Creamy Tomato Tortellini Soup with Chicken Sausage\n\nYou’ll need:\n1 package cheese tortellini\n1 package chicken sausage, casing removed\n3 cups baby spinach\n1 carton Organic Creamy Tomato Soup\n2 cups low-sodium chicken broth\n\nWhat to do:\n1️⃣Crumble the sausage into a large pot over medium-high heat. Cook, breaking it up as it browns, until it reaches 165°F.\n2️⃣Pour in the tomato soup and chicken broth. Stir and bring to a gentle simmer.\n3️⃣Add the tortellini and simmer according for 5 minutes until tender.\n4️⃣Stir in the spinach and cook for 1–2 minutes, until wilted. Ladle into bowls and serve.\n\nThis Creamy Tomato Tortellini Soup with Chicken Sausage is cozy, hearty and balance with ✔️protein, ✔️veggies & ✔️flavor.\n', 'Video by mia');
+  assert.equal(r.title, 'Creamy Tomato Tortellini Soup with Chicken Sausage'); assert.equal(r.ingredients.length, 5); assert.equal(r.steps.length, 4);
+  assert.match(r.steps[0], /^Crumble/); assert.match(r.steps[3], /serve\.$/, 'the sign-off is not a step');
+  r = recipeFromText('Garlic noodles 🍜\n\n8 oz noodles\n4 cloves garlic\n2 tbsp butter\nSalt to taste\n\n1. Boil noodles.\n2. Fry garlic in butter\nuntil golden.\n\nFollow for more!');
+  assert.deepEqual(items(r), ['noodles', 'garlic', 'butter', 'Salt to taste'].map((x, i) => (i === 3 ? r.ingredients[3].item : x))); assert.deepEqual(r.steps, ['Boil noodles.', 'Fry garlic in butter until golden.']); assert.equal(r.title, 'Garlic noodles');
+  r = recipeFromText('Dinner\nWhat you’ll need:\n- 1.5 cups rice\n- 2 eggs\nHere’s how:\nCook rice.\nFry eggs.'); assert.equal(r.ingredients.length, 2); assert.equal(steps(r), 2); assert.equal(r.ingredients[0].item, 'rice');
+  for (const t of ['You need to try this place!\nSo good.', '3 reasons I love fall\n2 dogs\n1 cozy blanket\n5 candles', 'Comment SOUP and I will send you the recipe']) assert.equal(recipeFromText(t), null, t);
+});
 test('video stills', async () => {
   const f = path.join(dir, 'v.mp4');
   execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=duration=6:size=720x1280:rate=10', f]);

@@ -38,7 +38,7 @@ The first time, Tailscale shows a link where you allow this. It then prints an a
 
 - **Keep the computer awake:** turn off automatic sleep in its power settings.
 - **Change the password or key:** run `docker compose run --rm setup` and `docker compose up -d` again.
-- **Update Larder:** replace this folder's files but keep `.env`, then run `docker compose up -d --build`. Your recipes are stored separately and stay.
+- **Update Larder:** in this folder, run `curl -L https://github.com/blainewood1-alt/people-places-things-/archive/refs/heads/claude/awesome-dirac-3xdvyd.tar.gz | tar xz --strip-components 2 '*/recipe-app/*'` on a Mac, then `docker compose up -d --build`. Your `.env` isn't touched. Your recipes are stored separately and stay.
 - **Back up:** use Settings → Backup now and then, and keep the file somewhere else. `docker compose down -v` deletes your recipes; `docker compose down` doesn't.
 
 yt-dlp, the tool that reads Instagram and other sites, updates itself daily.
