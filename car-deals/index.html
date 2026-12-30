@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Car deal comparison</title>
+<meta name="claude:search" content="A calculator that compares car purchase deals and names the cheapest. Enter each offer, such as cash back, zero APR, a credit union loan or paying cash, and it ranks them by true cost, with break-even rates and an early payoff chart. Deep green top with white below. Also called an auto loan, rebate vs 0% financing or car buying calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band" id="top">
+  <p class="app">Car deal comparison</p>
+  <div id="verdict" aria-live="polite" aria-atomic="true"><h1>Which car deal costs least?</h1></div>
+  <dl id="figures"></dl>
+  <div id="ranking"></div>
+  <p class="fine">True cost is what the deal takes from you in today’s dollars, counting tax, fees, interest and what your cash could have earned.</p>
+</header>
+
+<main>
+  <section class="band" aria-labelledby="h-deals">
+    <div class="head">
+      <h2 id="h-deals">The deals you’re offered</h2>
+      <p>Cash back usually can’t be combined with a special rate, so enter each combination you could really sign. <span id="sample-note">These are sample numbers; type over them.</span></p>
+    </div>
+    <div id="deals"></div>
+    <div class="actions">
+      <button type="button" id="add" class="main">Add a deal</button>
+      <button type="button" id="reset">Load the sample</button>
+      <button type="button" id="copy">Copy results</button>
+      <span id="notice" role="status"></span>
+      <button type="button" id="undo" hidden>Undo</button>
+    </div>
+    <textarea id="copy-text" readonly hidden aria-label="Results to copy"></textarea>
+  </section>
+
+  <section class="band tint" aria-labelledby="h-you">
+    <div class="head"><h2 id="h-you">Your situation</h2><p>These apply to every deal.</p></div>
+    <div id="buyer"></div>
+  </section>
+
+  <section class="band" aria-labelledby="h-chart" id="chart-section">
+    <div class="head"><h2 id="h-chart">If you sell or pay it off early</h2><p id="chart-lede"></p></div>
+    <div id="legend"></div>
+    <div id="chart"><svg role="img" tabindex="0" aria-label="Extra cost of each deal against the cheapest, by payoff month. Use left and right arrow keys to read values."></svg><div id="tip" hidden></div></div>
+    <details><summary>Show as a table</summary><div class="scroll" id="chart-table"></div></details>
+  </section>
+
+  <section class="band tint" aria-labelledby="h-levers" id="levers-section">
+    <div class="head"><h2 id="h-levers">What would change the answer</h2><p>Use these when you negotiate, or shop for a loan.</p></div>
+    <ul id="levers"></ul>
+  </section>
+
+  <section class="band" aria-labelledby="h-table" id="table-section">
+    <div class="head"><h2 id="h-table">Every number, side by side</h2></div>
+    <div class="scroll" id="compare" tabindex="0" role="region" aria-labelledby="h-table"></div>
+  </section>
+
+  <section class="band tint notes" aria-labelledby="h-notes">
+    <div class="head"><h2 id="h-notes">Before you sign</h2></div>
+    <ul>
+      <li><b>Agree the price first.</b> Settle the price of the car before you discuss rebates, your trade-in or monthly payments.</li>
+      <li><b>Check the promotional rate is yours.</b> Zero APR normally needs strong credit and a particular loan length. Tick “I’m approved” only once the lender confirms it.</li>
+      <li><b>Ask about combining offers.</b> Some cash back only applies if you use the maker’s lender. Ask if you may refinance later, and if the cash back is then taken back.</li>
+      <li><b>Look up your state’s tax rules.</b> States differ on taxing rebates and trade-ins, and some have a cap or flat fee this page doesn’t model.</li>
+      <li><b>Leases aren’t compared here.</b> Nor are differences between cars, such as resale value, fuel or insurance: compare offers on the same car.</li>
+    </ul>
+    <p class="fine">Estimates only. The lender’s Truth in Lending disclosure has the binding figures. What you type stays in this browser.</p>
+  </section>
+</main>
+<a href="#top" id="bar" hidden></a>
+<noscript><p class="band">This calculator needs JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

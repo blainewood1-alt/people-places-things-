@@ -1,0 +1,6 @@
+{
+  "name": "car-deals",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}
